@@ -1,0 +1,113 @@
+<section class="questao">
+<h2>4 Resultados</h2>
+<p>Rodamos o AG em quatro configurações, sempre com 100 indivíduos, no máximo 600 gerações e a mesma semente aleatória. A rodada <strong>base</strong> é a solução que entregamos para o problema do enunciado: custo por voo zero e população inicial metade guiada. As outras três servem para a análise. A rodada <strong>aleatória</strong> mede o peso da inicialização por critério, e as rodadas <strong>custo 20</strong> e <strong>custo 100</strong> põem um preço em cada voo. Depois de ver os resultados rodamos mais duas versões sem o critério de parada, explicadas na seção 4.4. Todo plano final passou na conferência independente do <code>tabelas.py</code>: nenhuma aeronave sai de onde não está, nenhum voo passa de 200 passageiros e toda conexão respeita 1 h.</p>
+
+<h3>4.1 Números finais</h3>
+<table class="dados">
+<caption>Tabela {{TAB:final}} – Números finais do melhor plano de cada rodada</caption>
+<tr><th></th><th>base</th><th>custo 20</th><th>custo 100</th><th>pop. aleatória</th></tr>
+<tr><td>Passageiros atendidos (de {{demanda}})</td><td>{{base.atendidos}}</td><td>{{custo20.atendidos}}</td><td>{{custo100.atendidos}}</td><td>{{aleatoria.atendidos}}</td></tr>
+<tr><td>Tempo total de viagem (passageiro·h)</td><td>{{base.tempo_total}}</td><td>{{custo20.tempo_total}}</td><td>{{custo100.tempo_total}}</td><td>{{aleatoria.tempo_total}}</td></tr>
+<tr><td>Tempo médio por passageiro (h)</td><td>{{base.tempo_medio}}</td><td>{{custo20.tempo_medio}}</td><td>{{custo100.tempo_medio}}</td><td>{{aleatoria.tempo_medio}}</td></tr>
+<tr><td>Acima do mínimo teórico</td><td>{{base.acima_minimo}}%</td><td>{{custo20.acima_minimo}}%</td><td>{{custo100.acima_minimo}}%</td><td>{{aleatoria.acima_minimo}}%</td></tr>
+<tr><td>Passageiros com uma escala</td><td>{{base.com_escala}}</td><td>{{custo20.com_escala}}</td><td>{{custo100.com_escala}}</td><td>{{aleatoria.com_escala}}</td></tr>
+<tr><td>Voos no plano</td><td>{{base.voos}}</td><td>{{custo20.voos}}</td><td>{{custo100.voos}}</td><td>{{aleatoria.voos}}</td></tr>
+<tr><td>Voos vazios</td><td>{{base.voos_vazios}}</td><td>{{custo20.voos_vazios}}</td><td>{{custo100.voos_vazios}}</td><td>{{aleatoria.voos_vazios}}</td></tr>
+<tr><td>Aeronaves usadas</td><td>{{base.avioes_usados}}</td><td>{{custo20.avioes_usados}}</td><td>{{custo100.avioes_usados}}</td><td>{{aleatoria.avioes_usados}}</td></tr>
+<tr><td>Ocupação média dos voos</td><td>{{base.ocupacao}}%</td><td>{{custo20.ocupacao}}%</td><td>{{custo100.ocupacao}}%</td><td>{{aleatoria.ocupacao}}%</td></tr>
+<tr><td>Gerações até parar</td><td>{{base.ger}}</td><td>{{custo20.ger}}</td><td>{{custo100.ger}}</td><td>{{aleatoria.ger}}</td></tr>
+<tr><td>Tempo de execução (s)</td><td>{{base.seg}}</td><td>{{custo20.seg}}</td><td>{{custo100.seg}}</td><td>{{aleatoria.seg}}</td></tr>
+</table>
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+<p>A rodada base atende os {{demanda}} passageiros com {{base.tempo_total}} passageiro·hora, ou {{base.tempo_medio}} h por passageiro, contra {{minimo_medio}} h do mínimo teórico. A diferença é de {{base.acima_minimo}}%. Quase todos voam direto: só {{base.com_escala}} passageiros fazem escala. O plano tem {{base.voos}} voos feitos por {{base.avioes_usados}} aeronaves, e as outras 12 ficam paradas o dia todo porque a mutação desligou e o AG não viu vantagem em religá-las. O AG parou na geração {{base.ger}}, depois de {{base.seg}} segundos.</p>
+<p>O número que mais chama atenção na tabela é o de voos vazios: {{base.voos_vazios}} dos {{base.voos}} voos da rodada base decolam sem ninguém. Isso não é erro da simulação. Com custo por voo zero, um voo vazio não custa nada no fitness, e ele serve para levar a aeronave até onde ela vai ser útil depois. Do ponto de vista do passageiro, que é o único que o fitness base enxerga, isso é indiferente. Do ponto de vista de uma companhia aérea, é absurdo, e é o motivo de termos rodado os casos com custo por voo.</p>
+
+<h3>4.2 Evolução ao longo das gerações</h3>
+<p>A figura a seguir mostra o melhor fitness e o fitness médio da população em cada geração, para a rodada base e para a rodada com população inicial aleatória. O gráfico da direita é um zoom perto do mínimo teórico.</p>
+<figure>
+<p class="leg">Figura {{FIG:evolucao}} – Evolução do fitness: melhor indivíduo e média da população</p>
+<img src="../figuras/evolucao_fitness.png" alt="">
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</figure>
+<p>Na rodada base, o melhor indivíduo da geração 0 já tem fitness {{base.fit0}}, só {{base.acima0}}% acima do mínimo, enquanto a média da população está em {{base.media0}}. Essa distância entre o melhor e a média vem da população inicial: os 50 indivíduos guiados pela demanda já são planos razoáveis, e os 50 aleatórios são muito ruins. Em umas dez gerações a média cai até perto do melhor, porque os filhos dos indivíduos guiados tomam a população. Daí em diante o melhor desce em degraus, cada degrau sendo uma mutação ou um cruzamento que acertou, até {{base.fitF}}.</p>
+<p>Com a população inicial aleatória o quadro é outro. O melhor da geração 0 tem fitness {{aleatoria.fit0}} e deixa {{aleatoria.nao0}} passageiros sem voo. A curva desce de forma contínua por quase 200 gerações, e o critério de parada só dispara na geração {{aleatoria.ger}}, com {{aleatoria.fitF}} e ainda {{aleatoria.nao_atendidos}} passageiros sem voo. A figura a seguir mostra, à esquerda, os passageiros atendidos pelo melhor indivíduo dessa rodada e, à direita, a diversidade da população nas duas rodadas, medida como a fração dos genes de destino de cada indivíduo que é diferente dos do melhor.</p>
+<figure>
+<p class="leg">Figura {{FIG:diversidade}} – Passageiros atendidos (população inicial aleatória) e diversidade da população</p>
+<img src="../figuras/atendidos_diversidade.png" alt="">
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</figure>
+<p>A diversidade começa em {{base.div0}}%, o que é esperado de indivíduos sorteados de forma independente, e cai para menos de 10% em umas 20 gerações nas duas rodadas. A partir daí a população é quase toda formada por variações do melhor indivíduo. É a passagem de exploração para refinamento que discutimos em aula: no começo o cruzamento junta pedaços de planos diferentes, e depois, como os pais já são parecidos, o cruzamento troca blocos quase iguais e quem gera novidade é a mutação. Na rodada aleatória a diversidade cai um pouco mais devagar e oscila mais, porque a população demora mais para encontrar um plano que se destaque.</p>
+
+<h3>4.3 O plano da rodada base</h3>
+<p>A figura a seguir resume o que a frota faz no melhor plano. A maioria das aeronaves faz quatro voos e voa entre 10 e 13 horas no dia. O histograma de ocupação é o mais interessante: os voos ficam cheios, pela metade ou vazios, e nada no meio. Isso acontece porque toda a TAB_OD está em múltiplos de 100 e a capacidade é 200, então a simulação de embarque sempre move blocos de 100 passageiros. O problema, do jeito que está posto, é na prática um problema de encaixar meias aeronaves.</p>
+<figure>
+<p class="leg">Figura {{FIG:frota}} – Voos por aeronave, horas de voo por aeronave e ocupação dos voos (rodada base)</p>
+<img src="../figuras/frota_base.png" alt="">
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</figure>
+<p>O mapa a seguir mostra os trechos voados, com a espessura proporcional ao número de voos, e o tamanho de cada aeroporto proporcional à demanda que sai dele. Os trechos mais grossos são São Paulo–Rio de Janeiro e São Paulo–Brasília, que são justamente os pares de maior demanda da TAB_OD. Ao lado, a distribuição das partidas ao longo do dia. O pico das 6:00 às 8:00 é a primeira decolagem de cada aeronave (na população inicial a primeira partida é sorteada entre 6:00 e 8:00), e o resto do dia fica relativamente plano.</p>
+<figure>
+<p class="leg">Figura {{FIG:mapa}} – Malha do melhor plano e partidas por hora (rodada base)</p>
+<img src="../figuras/mapa_malha.png" alt="" style="width:46%;vertical-align:middle">
+<img src="../figuras/partidas_por_hora.png" alt="" style="width:52%;vertical-align:middle">
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</figure>
+<p>As tabelas pedidas no enunciado estão no arquivo compactado, em <code>resultados/base/</code>: TAB_AV.csv tem os {{base.voos}} voos com aeronave, horários e passageiros; TAB_AP.csv tem uma linha por passageiro, {{demanda}} linhas, com os voos que ele pega; TAB_PV.txt é o plano diário no formato do enunciado (<code>aeronave001{A001V1, A001V2, ...}</code>); e TAB_MV.csv é o mapa de voos, com uma linha por trecho e uma coluna por horário de partida.</p>
+
+<h3>4.4 Custo por voo e o critério de parada</h3>
+<p>A expectativa com o custo por voo era ver o número de voos cair, principalmente os vazios. Com <var>c</var> = 20 isso não aconteceu: o plano final tem {{custo20.voos}} voos, praticamente o mesmo número da base. Com <var>c</var> = 100 caiu pouco, para {{custo100.voos}}. Olhando o histórico, a explicação está no critério de parada e não no custo. Com <var>c</var> = 100, tirar um voo vazio melhora o fitness em 100, num total de uns 820 mil, ou seja, 0,01%. Para o AG ter 1% de melhora em 30 gerações, ele precisaria eliminar uns 80 voos nesse intervalo, e não consegue nesse ritmo. O critério de parada para o AG antes de o custo fazer efeito.</p>
+<p>Para confirmar, rodamos de novo as configurações custo 100 e aleatória com as mesmas sementes, mas sem o critério de parada, até a geração 600. Como a semente é a mesma, as primeiras gerações são idênticas às das rodadas originais, e a única diferença é que o AG continua. A figura a seguir compara o número de voos e o tempo médio por passageiro ao longo das gerações.</p>
+<figure>
+<p class="leg">Figura {{FIG:custo}} – Voos no plano e tempo médio por passageiro, com e sem custo por voo</p>
+<img src="../figuras/custo_voo.png" alt="">
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</figure>
+{{LONGOS}}
+</section>
+
+<section class="questao">
+<h2>5 Análise crítica</h2>
+<h3>5.1 O problema está bem definido?</h3>
+<p>O resultado da rodada base, {{base.acima_minimo}}% acima do mínimo teórico em {{base.seg}} segundos, diz mais sobre o problema do que sobre o AG. A TAB_OD dá a demanda do dia inteiro, sem horário desejado, e o enunciado diz que o passageiro aceita o voo que for oferecido. Com isso, o tempo que alguém espera em casa até o voo não conta, e qualquer voo direto do par certo, em qualquer hora do dia, é ótimo para quem está nele. O AG não precisa acertar horários, só precisa pôr aeronaves suficientes em cada par. Num problema real a demanda tem hora (quem quer sair de manhã não aceita o voo das 21:00), e o fitness teria que somar essa espera. Aí os horários passariam a importar e o problema ficaria bem mais difícil.</p>
+<p>O objetivo também não é único. O enunciado pede para maximizar a alocação de passageiros, priorizar voos diretos e reportar o tempo de voo, a ocupação e as aeronaves usadas, mas não diz como pesar uma coisa contra a outra. Juntamos tudo num número só (equação 1), e os pesos são escolha nossa: 24 h por passageiro não atendido e zero por voo na rodada base. O custo da companhia aérea não aparece no enunciado, e por isso a solução ótima do problema como está escrito usa toda a frota e faz centenas de voos vazios. Isso é correto para o enunciado e errado para o mundo.</p>
+<p>Faltam ainda condições de contorno que um planejamento real teria e que deixamos de fora por não estarem no enunciado: limite de pousos e decolagens por hora em cada aeroporto (a rodada base faz dezenas de voos São Paulo–Rio no mesmo dia, sem limite de slot), aeronave voltar à base no fim do dia, tripulação e manutenção. Por fim, o total geral da TAB_TV no enunciado (34480) não bate com a soma das linhas (33480). Não afeta o resultado, mas conferir as tabelas antes de usar foi o que mostrou isso.</p>
+
+<h3>5.2 O método atende ao propósito?</h3>
+<p>Para o problema como foi posto, sim. A rodada base atende toda a demanda, quase toda com voo direto, perto do mínimo teórico, e todos os planos que o AG gerou são válidos. Esse último ponto vem do desenho do cromossomo e não de sorte: como a decodificação sempre parte do lugar onde a aeronave está, não existe indivíduo impossível, e não gastamos nenhuma avaliação com plano inválido nem precisamos de rotina de reparo. Achamos que essa foi a decisão mais importante do trabalho.</p>
+<p>Por outro lado, a comparação com a população aleatória mostra que boa parte da qualidade vem da inicialização por critério. A rodada base começa {{base.acima0}}% acima do mínimo e termina {{base.acima_minimo}}% acima. A aleatória começa com {{aleatoria.nao0}} passageiros sem voo e, mesmo depois de 600 gerações sem parada, termina com fitness {{aleatoria_longo.fitF}}, praticamente o nível do melhor indivíduo da geração 0 da base ({{base.fit0}}). Ou seja, sortear os destinos proporcionalmente à demanda vale tanto quanto 600 gerações de evolução. Isso não invalida o AG, mas mostra que, neste problema, o conhecimento do domínio entra melhor na inicialização do que no laço evolutivo.</p>
+<p>A queda rápida de diversidade (figura {{FIG:diversidade}}) é outra limitação. Depois de umas 20 gerações a população é quase toda formada por cópias do melhor, e o AG passa a funcionar como uma busca local por mutação ao redor dele. O elitismo e a roleta por ranking aceleram isso. Para explorar mais, daria para aumentar a mutação quando a diversidade cai, ou manter subpopulações separadas, mas como a rodada base já estava perto do mínimo não fomos por esse caminho.</p>
+<p>O critério de parada de 1% em 30 gerações funcionou para a rodada base, em que a folga até o mínimo era de 0,5% e não havia mais o que ganhar. Mas ele é relativo ao fitness total, e quando uma parcela do fitness é pequena perto das outras, como o custo por voo, as melhoras dessa parcela nunca chegam a 1% e o AG para antes de otimizá-la (seção 4.4). Um critério melhor olharia cada parcela do fitness separadamente, ou usaria um número fixo de gerações sem melhora nenhuma.</p>
+
+<h3>5.3 A função de avaliação</h3>
+<p>O fitness avalia o plano junto com a nossa regra de embarque, e não o plano sozinho. A simulação é gulosa: enche primeiro os voos diretos, do mais cedo para o mais tarde, e depois as conexões mais curtas. Essa ordem segue a prioridade do enunciado, mas não garante a melhor alocação possível dos passageiros num plano fixo. Um voo direto pode ficar cheio com passageiros que tinham outro voo direto mais tarde, e com isso tirar o lugar de alguém que só tinha aquele voo como primeiro trecho de uma conexão. A alocação ótima para um plano fixo é um problema de fluxo em rede com custo mínimo, que pode ser resolvido com programação linear, mas custaria bem mais que os 10 ms da simulação gulosa por indivíduo. Aceitamos a heurística sabendo que algum plano bom pode estar recebendo uma nota pior do que merece.</p>
+<p>A penalidade de 24 h por passageiro não atendido foi escolhida para ser maior que qualquer viagem possível dentro das condições de contorno (o voo mais longo tem 6 h e a conexão pode somar mais 6 h). Assim, atender um passageiro a mais sempre melhora o fitness, qualquer que seja o tempo de viagem dele, e o AG nunca troca atendimento por tempo. Isso funcionou: todas as rodadas com população guiada terminaram com toda a demanda atendida. Se a penalidade fosse pequena, digamos 3 h, valeria mais a pena deixar passageiros de rotas longas para trás do que mandá-los com escala.</p>
+<p>O custo por voo em passageiro·hora é a parte mais discutível. Dizer que um voo vale 100 horas de passageiro é um julgamento de valor que o enunciado não faz, e o resultado muda com ele. Uma alternativa seria tratar o problema como multiobjetivo e apresentar a curva de compromisso entre tempo dos passageiros e número de voos, deixando a escolha do ponto para quem planeja. As rodadas com <var>c</var> = 0, 20 e 100 são três pontos dessa curva.</p>
+<p>Por fim, a avaliação é determinística: o mesmo cromossomo sempre recebe a mesma nota. Isso é bom para o elitismo, porque o melhor guardado nunca piora, e faz sentido aqui porque não há incerteza na demanda. Num modelo com demanda variável, cada indivíduo teria que ser avaliado em vários cenários, e o custo de avaliação, que aqui não foi problema, passaria a ser o gargalo do método.</p>
+</section>
+
+<section class="questao">
+<h2>6 Conclusão</h2>
+<p>Montamos um algoritmo genético que planeja um dia de voos entre os 14 aeroportos do enunciado. O cromossomo tem um bloco de tamanho fixo por aeronave, e a decodificação garante que todo indivíduo é um plano viável. A avaliação é feita por simulação do embarque. Na configuração principal, o AG atende os {{demanda}} passageiros com tempo médio de {{base.tempo_medio}} h, {{base.acima_minimo}}% acima do mínimo teórico, usando {{base.avioes_usados}} aeronaves e {{base.voos}} voos.</p>
+<p>A análise mostrou que esse número alto se deve mais ao problema do que ao algoritmo. Sem horário na demanda, qualquer voo direto é ótimo, e a inicialização guiada pela demanda já começa perto do mínimo. Mostrou também que, sem um custo por voo, a melhor solução para o passageiro desperdiça centenas de voos vazios, e que o critério de parada relativo impede o AG de enxergar esse custo quando ele pesa pouco no fitness. Os próximos passos naturais seriam pôr horário na demanda, limitar slots nos aeroportos e tratar passageiro e companhia aérea como dois objetivos separados.</p>
+</section>
+
+<section class="questao">
+<h2 class="centro">Referências</h2>
+<ol class="referencias">
+<li>GOLDBERG, D. E. <strong>Genetic algorithms in search, optimization, and machine learning</strong>. Reading: Addison-Wesley, 1989.</li>
+<li>HOLLAND, J. H. <strong>Adaptation in natural and artificial systems</strong>. Ann Arbor: University of Michigan Press, 1975.</li>
+<li>LOBO NETTO, M. <strong>Computação evolutiva: fundamentos</strong>. Notas de aula de PSI3472. São Paulo: Escola Politécnica da USP, 2024-2025.</li>
+<li>LOBO NETTO, M. <strong>Projeto da disciplina PSI3472, parte 2</strong>: alocação de voos e passageiros com algoritmo genético. São Paulo: Escola Politécnica da USP, 2026. Enunciado.</li>
+</ol>
+</section>
+
+<section class="questao anexo">
+<h2 class="centro">Anexo A – Código do programa</h2>
+<p>Código gerado com apoio de IA (ver a declaração no início) e revisado por nós. Vão aqui os três arquivos centrais. O <code>graficos.py</code>, os resultados de todas as rodadas e as tabelas TAB_AV, TAB_AP, TAB_PV e TAB_MV estão no arquivo compactado entregue junto. Para reproduzir: <code>python ag.py --pop 100 --geracoes 600 --saida resultados/base</code> e depois <code>python tabelas.py resultados/base</code>.</p>
+<h3>A.1 dados.py</h3>
+{{CODIGO:dados.py}}
+<h3>A.2 ag.py</h3>
+{{CODIGO:ag.py}}
+<h3>A.3 tabelas.py</h3>
+{{CODIGO:tabelas.py}}
+</section>

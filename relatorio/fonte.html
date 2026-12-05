@@ -1,0 +1,177 @@
+<section class="capa">
+<div class="instituicao"><p>Universidade de São Paulo</p><p>Escola Politécnica</p><p>Departamento de Engenharia de Sistemas Eletrônicos</p></div>
+<div><p>Hugo dos Reis (NUSP 12544308)</p><p>Wender Souza (NUSP 13783054)</p></div>
+<div><p class="titulo">Planejamento da malha aérea nacional com algoritmo genético</p>
+<p class="subtitulo">Projeto final de PSI3472, Sistemas Eletrônicos Inteligentes II, parte 2</p></div>
+<div><p>São Paulo</p><p>2026</p></div>
+</section>
+
+<section class="declaracao">
+<h2 class="centro">Uso de inteligência artificial</h2>
+<p>Usamos IA generativa (Claude, da Anthropic) como apoio neste trabalho, seguindo a recomendação do próprio enunciado. A modelagem do problema, as escolhas do cromossomo, da avaliação e dos operadores, a definição dos experimentos e a leitura crítica dos resultados foram decididas por nós, a partir do que foi discutido em aula. A IA entrou na escrita e na revisão do código em Python, na geração dos gráficos e na revisão do texto. Entendemos cada trecho do programa e deste relatório. A tabela a seguir resume como a ferramenta foi usada e o que conferimos.</p>
+<table class="dados">
+<caption>Tabela {{TAB:ia}} – Uso da IA e conferência feita pela dupla</caption>
+<tr><th>Pedido (resumido)</th><th>O que a IA produziu</th><th>O que conferimos ou corrigimos</th></tr>
+<tr><td>Transcrever as tabelas TAB_TV e TAB_OD do enunciado</td><td>As duas matrizes em <code>dados.py</code></td><td>Somamos cada linha e coluna e batemos com os totais do PDF. Todas fecham, menos o total geral da TAB_TV, que no enunciado aparece como 34480 e pela soma das linhas dá 33480.</td></tr>
+<tr><td>Decodificar o cromossomo no plano de voos</td><td>A função <code>decodifica</code></td><td>Escrevemos uma conferência independente (<code>tabelas.py</code>) que verifica, no plano final, a sequência de cada aeronave, a janela de partidas e o intervalo mínimo de 1 h.</td></tr>
+<tr><td>Simular o embarque dos passageiros</td><td>A função <code>embarca</code>, primeiro voos diretos e depois uma escala</td><td>Conferimos que nenhum voo passa de 200 passageiros, que toda conexão respeita 1 h e que atendidos mais não atendidos fecham a TAB_OD par a par.</td></tr>
+<tr><td>Operadores e laço do AG</td><td>Seleção, cruzamento, mutação e critério de parada em <code>ag.py</code></td><td>A primeira versão sorteava pais pela roleta proporcional ao fitness. Como os valores ficam muito próximos (diferença de décimos de por cento), a roleta virava sorteio uniforme, e trocamos para roleta por ranking.</td></tr>
+<tr><td>Gráficos e tabelas de saída</td><td><code>graficos.py</code> e os arquivos TAB_AV, TAB_AP, TAB_PV e TAB_MV</td><td>Os números do texto saem do mesmo <code>resumo.json</code> que gera os gráficos, então texto e figura não divergem.</td></tr>
+</table>
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</section>
+
+<section class="questao">
+<h2>1 Introdução</h2>
+<p>O trabalho trata do planejamento de um dia de voos domésticos no Brasil. Dada a demanda de passageiros entre os 14 aeroportos mais movimentados do país e uma frota de até 400 aeronaves de 200 lugares, a tarefa é montar um plano diário de voos e alocar cada passageiro em um ou mais voos de forma que todos cheguem ao destino no menor tempo possível. O enunciado pede que a busca seja feita com um algoritmo genético (AG) e que o resultado venha na forma das tabelas de alocação de voos (TAB_AV), de passageiros (TAB_AP) e do plano diário (TAB_PV).</p>
+<p>O motivo para usar um AG aqui é o tamanho do espaço de soluções. Existem 2912 voos possíveis num dia (14 origens, 13 destinos e 16 horários de partida), e cada aeronave pode encadear vários deles em sequências diferentes. Não há fórmula que diga qual plano minimiza o tempo dos passageiros, porque esse tempo só aparece depois de simular quem embarca em qual voo. É exatamente o cenário em que vale amostrar soluções, avaliar cada uma e recombinar as melhores, em vez de procurar o ótimo de forma analítica.</p>
+<p>O relatório segue a ordem do enunciado. A seção 2 fixa o problema e as condições de contorno que adotamos. A seção 3 descreve o método: como uma solução é representada (fenótipo e genótipo), como ela é avaliada por simulação e como são feitas as operações genéticas. A seção 4 traz os resultados e a seção 5 faz a análise crítica do problema, do método e da função de avaliação.</p>
+</section>
+
+<section class="questao">
+<h2>2 O problema e as condições de contorno</h2>
+<p>Os dados de entrada são duas matrizes 14 x 14 dadas no enunciado. A TAB_TV traz o tempo de voo entre cada par de aeroportos, sempre em múltiplos de 60 minutos, de 1 h (São Paulo a Rio de Janeiro, por exemplo) a 6 h (Manaus a Porto Alegre). A TAB_OD traz quantos passageiros querem ir de cada origem a cada destino no dia, num total de 242 mil. Conferimos as duas tabelas somando linhas e colunas. Todos os totais parciais batem com o PDF, e só o total geral da TAB_TV está errado no enunciado (34480 no lugar de 33480), o que não afeta nada, porque o programa usa os valores de cada par.</p>
+<p>Antes de modelar, vale olhar o tamanho da folga. Se cada passageiro voasse direto, a soma dos tempos seria de {{fmt:minimo}} passageiro·hora, ou {{fmt2:minimo_medio}} h por passageiro em média. Esse é o <strong>mínimo teórico</strong> do problema, e serve de régua para tudo o que vem depois, já que nenhuma solução pode ficar abaixo dele. Do lado da oferta, 400 aeronaves voando cerca de quatro trechos por dia oferecem uns 320 mil assentos, contra 242 mil passageiros. A capacidade existe, mas não sobra muito, principalmente nas rotas mais carregadas, como São Paulo e Rio de Janeiro (8100 passageiros num sentido, o que pede 41 voos cheios só nesse par).</p>
+<p>As condições de contorno que adotamos, parte vindas do enunciado e parte decididas por nós, estão reunidas na tabela a seguir.</p>
+<table class="dados">
+<caption>Tabela {{TAB:contorno}} – Condições de contorno do modelo</caption>
+<tr><th>Condição</th><th>Valor</th><th>Origem</th></tr>
+<tr><td>Aeroportos e frota</td><td>14 aeroportos, até 400 aeronaves de 200 lugares</td><td>enunciado</td></tr>
+<tr><td>Horários</td><td>partidas em hora cheia, das 6:00 às 21:00 (16 horários). A chegada pode passar da meia-noite.</td><td>enunciado</td></tr>
+<tr><td>Tempo de solo da aeronave</td><td>no mínimo 1 h entre pousar e decolar de novo</td><td>discutido em aula</td></tr>
+<tr><td>Escala do passageiro</td><td>no mínimo 1 h e no máximo 6 h entre um voo e o seguinte</td><td>mínimo do enunciado, máximo nosso</td></tr>
+<tr><td>Número de escalas</td><td>no máximo uma (dois trechos por passageiro)</td><td>nosso</td></tr>
+<tr><td>Prioridade de embarque</td><td>voo direto antes de voo com escala, e o itinerário mais curto antes</td><td>enunciado</td></tr>
+<tr><td>Tempo de viagem</td><td>da partida do primeiro voo até a chegada do último, com a espera da escala incluída</td><td>nosso</td></tr>
+<tr><td>Passageiro não atendido</td><td>conta como 24 h de viagem no fitness</td><td>discutido em aula</td></tr>
+<tr><td>Fim do dia</td><td>a aeronave não precisa voltar à base de origem</td><td>nosso</td></tr>
+</table>
+<p class="fonte">Fonte: elaborada pelos autores a partir do enunciado do projeto.</p>
+<p>Duas dessas escolhas merecem comentário já aqui. O limite de uma escala e de 6 h de espera na conexão reduz bastante o número de itinerários que a simulação precisa testar e, com 14 aeroportos todos ligados entre si, um passageiro quase nunca precisaria de duas escalas. E, como o enunciado diz que o passageiro aceita o horário que for oferecido, o tempo que ele espera em casa até o voo não entra na conta. Esse ponto pesa bastante no resultado e volta na seção 5.</p>
+</section>
+
+<section class="questao">
+<h2>3 Método</h2>
+<p>O AG trabalha sobre uma população de 100 planos diários completos. Cada plano é um indivíduo. Em cada geração todos os indivíduos são avaliados, ordenados pelo fitness, e a geração seguinte é montada a partir dos melhores com cruzamento e mutação, até que a melhora pare. O ciclo, já com os números do nosso caso, está na figura a seguir.</p>
+<figure id="ciclo">
+<p class="leg">Figura {{FIG:ciclo}} – Ciclo do algoritmo genético aplicado ao plano de voos</p>
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman" font-size="12">
+<defs><marker id="s" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
+<g fill="none" stroke="#000" stroke-width="1.2">
+<rect x="10" y="20" width="140" height="60" rx="6"/><rect x="180" y="20" width="140" height="60" rx="6"/>
+<rect x="350" y="20" width="140" height="60" rx="6"/><rect x="500" y="20" width="130" height="60" rx="6"/>
+<rect x="350" y="150" width="140" height="60" rx="6"/><rect x="180" y="150" width="140" height="60" rx="6"/>
+<path d="M150 50 H178" marker-end="url(#s)"/><path d="M320 50 H348" marker-end="url(#s)"/><path d="M490 50 H498" marker-end="url(#s)"/>
+<path d="M565 80 V180 H492" marker-end="url(#s)"/><path d="M350 180 H322" marker-end="url(#s)"/><path d="M250 150 V82" marker-end="url(#s)"/>
+</g>
+<g text-anchor="middle">
+<text x="80" y="42">População inicial</text><text x="80" y="58">100 planos (metade</text><text x="80" y="72">guiada pela demanda)</text>
+<text x="250" y="42">Avaliação</text><text x="250" y="58">decodifica + simula</text><text x="250" y="72">o embarque</text>
+<text x="420" y="42">Ordenação e</text><text x="420" y="58">seleção por ranking</text><text x="420" y="72">(3 de elite passam)</text>
+<text x="565" y="42">Cruzamento</text><text x="565" y="58">na fronteira entre</text><text x="565" y="72">aeronaves (90%)</text>
+<text x="420" y="172">Mutação</text><text x="420" y="188">5% das aeronaves</text><text x="420" y="202">de cada filho</text>
+<text x="250" y="172">Nova geração</text><text x="250" y="188">para se melhora</text><text x="250" y="202">&lt; 1% em 30 gerações</text>
+</g></svg>
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</figure>
+
+<h3>3.1 Fenótipo: o plano de voos</h3>
+<p>O fenótipo é o plano diário em si, a lista de voos de cada aeronave com origem, destino e horários, junto com a alocação dos passageiros que sai dele. É o que o enunciado chama de TAB_AV e TAB_AP. Um voo do fenótipo tem a forma <code>A001V2: aeronave001, BR → SP, 09:00 → 11:00, 200 passageiros</code>, e cada passageiro recebe um cartão como <code>passageiro000123: BR → SP, voos A001V2</code>. O número de passageiros de cada voo não está no cromossomo. Ele aparece na avaliação, quando a demanda é distribuída pelos voos do plano.</p>
+
+<h3>3.2 Genótipo: o cromossomo</h3>
+<p>O cromossomo descreve o que cada aeronave faz no dia, em blocos de tamanho fixo, um por aeronave. Cada bloco tem a base (o aeroporto onde a aeronave começa o dia), a hora da primeira partida, um gene que diz se a aeronave está ativa e oito trechos. Cada trecho guarda o próximo destino e uma espera extra em solo de 0 a 2 h. São 19 genes por aeronave e 7600 no cromossomo inteiro. A figura a seguir mostra a estrutura.</p>
+<figure id="cromossomo">
+<p class="leg">Figura {{FIG:cromossomo}} – Estrutura do cromossomo, com um bloco por aeronave</p>
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman" font-size="11">
+<g fill="none" stroke="#000" stroke-width="1">
+<rect x="10" y="20" width="190" height="34"/><rect x="200" y="20" width="190" height="34"/><rect x="390" y="20" width="70" height="34"/><rect x="460" y="20" width="170" height="34"/>
+<path d="M10 54 L10 90 M200 54 L630 90" stroke-dasharray="3 3"/>
+<rect x="10" y="90" width="50" height="40"/><rect x="60" y="90" width="50" height="40"/><rect x="110" y="90" width="40" height="40"/>
+<rect x="150" y="90" width="60" height="40"/><rect x="210" y="90" width="60" height="40"/><rect x="270" y="90" width="60" height="40"/><rect x="330" y="90" width="60" height="40"/>
+<rect x="390" y="90" width="180" height="40"/><rect x="570" y="90" width="60" height="40"/>
+</g>
+<g text-anchor="middle">
+<text x="105" y="42">aeronave 1</text><text x="295" y="42">aeronave 2</text><text x="425" y="42">...</text><text x="545" y="42">aeronave 400</text>
+<text x="35" y="108">base</text><text x="35" y="123">BR</text><text x="85" y="108">início</text><text x="85" y="123">7 h</text>
+<text x="130" y="108">ativa</text><text x="130" y="123">sim</text>
+<text x="180" y="108">trecho 1</text><text x="180" y="123">(SP, 0)</text><text x="240" y="108">trecho 2</text><text x="240" y="123">(RJ, 1)</text>
+<text x="300" y="108">trecho 3</text><text x="300" y="123">(RJ, 0)</text><text x="360" y="108">trecho 4</text><text x="360" y="123">(BH, 0)</text>
+<text x="480" y="115">...</text><text x="600" y="108">trecho 8</text><text x="600" y="123">(SA, 2)</text>
+<text x="320" y="155">cada trecho = (próximo destino, espera extra em solo em horas)</text>
+</g></svg>
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</figure>
+<p>A decodificação lê o bloco em ordem. A aeronave sai da base na hora de início e voa para o destino do trecho 1. Ao chegar, espera 1 h mais a espera extra do trecho e parte para o destino do trecho 2, e assim por diante. Se o destino de um trecho for o próprio aeroporto onde a aeronave está, ela fica parada uma hora. Quando a próxima partida passaria das 21:00, os trechos restantes são ignorados. No exemplo da figura, a aeronave 1 faz BR 7:00 → SP 9:00, SP 10:00 → RJ 11:00, fica uma hora parada no Rio (trecho 3 aponta para onde ela já está) e segue RJ 14:00 → BH 15:00.</p>
+<p>O ponto mais importante desse desenho é a consistência entre genótipo e fenótipo. Como cada voo parte do lugar onde o anterior terminou, e os horários são calculados pela própria decodificação, qualquer combinação de genes gera um plano possível. Não existe cromossomo que faça uma aeronave decolar de onde ela não está, ou que a coloque em dois voos ao mesmo tempo. Isso tem uma consequência prática: o cruzamento e a mutação podem mexer em qualquer gene sem precisar de reparo nem de validador depois, e nenhuma avaliação é gasta com indivíduo impossível. O custo dessa escolha é que o cromossomo não diz os horários diretamente. Eles dependem dos trechos anteriores, o que volta na análise da mutação.</p>
+
+<h3>3.3 Avaliação do fenótipo por simulação de embarque</h3>
+<p>Para dar nota a um plano, o programa simula o embarque de toda a TAB_OD nos voos decodificados, em duas etapas. Na primeira, cada par origem-destino ocupa os voos diretos daquele par, do mais cedo para o mais tarde, até a demanda acabar ou os assentos acabarem. Na segunda, os passageiros que sobraram procuram itinerários com uma escala: o programa monta todos os pares de voos que chegam a um aeroporto intermediário e saem dele entre 1 h e 6 h depois, ordena esses pares pelo tempo total de viagem e vai embarcando do mais curto para o mais longo, respeitando os assentos livres dos dois trechos. Quem não encontra lugar em nenhuma das etapas fica como não atendido.</p>
+<p>O fitness é a soma de três parcelas, e quanto menor, melhor:</p>
+<p class="eq"><var>F</var> = Σ <var>t</var><sub>p</sub> + 24 · <var>N</var><sub>não atendidos</sub> + <var>c</var> · <var>N</var><sub>voos</sub><span class="num">(1)</span></p>
+<p>em que <var>t</var><sub>p</sub> é o tempo de viagem de cada passageiro atendido, em horas, e <var>c</var> é um custo opcional por voo, também em passageiro·hora. A segunda parcela impede que o AG "ganhe" deixando gente para trás: sem ela, a solução com menos passageiros teria a menor soma de tempos. Ela vale 24 h por passageiro, mais que qualquer viagem real dentro do dia, então atender alguém sempre compensa. A terceira parcela é a forma que usamos para pôr o interesse da companhia aérea na mesma escala do interesse do passageiro, na linha da combinação αA + βB discutida em aula. Com <var>c</var> = 0 só o passageiro importa. Com <var>c</var> = 20, um voo só se justifica se poupar mais de 20 horas de passageiros. Rodamos os três casos, <var>c</var> = 0, 20 e 100, e a comparação está na seção 4.</p>
+<p>Todos os indivíduos de uma geração são avaliados com a mesma demanda e as mesmas regras de embarque, e a simulação é determinística: o mesmo cromossomo sempre recebe a mesma nota. Assim a diferença entre dois planos vem só do plano, e não de sorte na avaliação.</p>
+
+<h3>3.4 Operadores genéticos</h3>
+<p><strong>População inicial.</strong> Metade dos 100 indivíduos é sorteada de forma totalmente aleatória. A outra metade é sorteada com um critério: a base de cada aeronave é escolhida com probabilidade proporcional ao número de passageiros que saem de cada aeroporto, e cada destino é sorteado com probabilidade proporcional à demanda que sai do lugar onde a aeronave está naquele momento. Para medir quanto desse resultado vem do critério e quanto vem da evolução, rodamos também uma versão com a população inicial 100% aleatória.</p>
+<p><strong>Seleção.</strong> A seleção é por roleta, mas a fatia de cada indivíduo vem da posição dele no ranking, e não do valor do fitness. O melhor tem peso 100, o segundo 99 e assim até o pior, com peso 1. Começamos com a roleta proporcional ao fitness, como no slide, e ela não funcionou: os fitness da população ficam muito próximos (o pior e o melhor diferem em menos de 2% depois de poucas gerações), e com isso todos tinham praticamente a mesma chance. Com o ranking, o melhor tem 100 vezes a chance do pior, e o pior ainda pode ser sorteado, o que mantém diversidade. Além disso, os três melhores de cada geração passam direto para a seguinte (elitismo), então a melhor solução encontrada nunca se perde.</p>
+<p><strong>Cruzamento.</strong> Com probabilidade de 90%, os dois pais sorteados são cruzados num ponto de corte aleatório, sempre na fronteira entre duas aeronaves. O filho 1 recebe os blocos das aeronaves 1 a <var>k</var> do pai e de <var>k</var>+1 a 400 da mãe, e o filho 2 o contrário. A figura a seguir mostra a operação.</p>
+<figure id="cruzamento">
+<p class="leg">Figura {{FIG:cruzamento}} – Cruzamento de um ponto na fronteira entre aeronaves</p>
+<svg viewBox="0 0 640 175" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman" font-size="11">
+<g stroke="#000" stroke-width="1">
+<g fill="#ddd"><rect x="60" y="15" width="120" height="26"/><rect x="180" y="15" width="120" height="26"/></g>
+<g fill="#fff"><rect x="300" y="15" width="120" height="26"/><rect x="420" y="15" width="120" height="26"/></g>
+<g fill="#888"><rect x="60" y="55" width="120" height="26"/><rect x="180" y="55" width="120" height="26"/><rect x="300" y="55" width="120" height="26"/><rect x="420" y="55" width="120" height="26"/></g>
+<g fill="#ddd"><rect x="60" y="110" width="120" height="26"/><rect x="180" y="110" width="120" height="26"/></g>
+<g fill="#888"><rect x="300" y="110" width="120" height="26"/><rect x="420" y="110" width="120" height="26"/></g>
+<path d="M300 5 V145" stroke-width="2.2" stroke-dasharray="5 3" fill="none"/>
+</g>
+<g font-size="11">
+<text x="10" y="32">pai</text><text x="10" y="72">mãe</text><text x="10" y="127">filho 1</text>
+<text x="120" y="32" text-anchor="middle">aeronaves 1..</text><text x="240" y="32" text-anchor="middle">..k</text>
+<text x="360" y="32" text-anchor="middle">k+1..</text><text x="480" y="32" text-anchor="middle">..400</text>
+<text x="300" y="165" text-anchor="middle">corte em k: nenhum plano de aeronave é partido no meio</text>
+</g></svg>
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+</figure>
+<p>Cortar dentro do bloco de uma aeronave também geraria um plano válido no nosso modelo, porque a decodificação garante a consistência, mas misturaria a primeira metade do dia de uma aeronave com a segunda metade de outra, montada para começar em outro aeroporto. O resultado seria uma sequência de destinos sem relação com o lugar onde a aeronave de fato está. Cortando na fronteira, cada filho herda planos inteiros, e o que se recombina são boas aeronaves de um pai com boas aeronaves do outro.</p>
+<p><strong>Mutação.</strong> Em cada filho, cada aeronave tem 5% de chance de sofrer uma mutação. Quando ela acontece, sorteia-se o tipo: trocar o destino de um trecho (55% das vezes), mudar a espera extra de um trecho (25%), mudar a hora da primeira partida (10%), mudar a base (5%) ou ligar e desligar a aeronave (5%). Com 400 aeronaves, isso dá em média 20 alterações por filho, uma parcela pequena dos 7600 genes. A troca de destino tem um efeito em cascata: mudar o destino do trecho 3 muda também a origem do trecho 4 e os horários dali em diante. Por isso uma mutação pequena no genótipo pode mudar bastante o fenótipo daquela aeronave. Aceitamos isso porque o resto do plano, as outras 399 aeronaves, fica intacto.</p>
+
+<h3>3.5 Parâmetros e critério de parada</h3>
+<table class="dados">
+<caption>Tabela {{TAB:param}} – Parâmetros do AG</caption>
+<tr><th>Parâmetro</th><th>Valor</th></tr>
+<tr><td>Indivíduos por geração</td><td>100</td></tr>
+<tr><td>Máximo de gerações</td><td>600</td></tr>
+<tr><td>Critério de parada</td><td>melhora do melhor fitness menor que 1% nas últimas 30 gerações</td></tr>
+<tr><td>Elitismo</td><td>3 indivíduos</td></tr>
+<tr><td>Probabilidade de cruzamento</td><td>90%</td></tr>
+<tr><td>Taxa de mutação</td><td>5% das aeronaves de cada filho</td></tr>
+<tr><td>Trechos por aeronave no cromossomo</td><td>8</td></tr>
+</table>
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+<p>O critério de parada compara o melhor fitness de agora com o de 30 gerações atrás. Comparar com a geração imediatamente anterior não funciona com elitismo, porque o melhor fica igual por várias gerações seguidas e o programa pararia cedo demais.</p>
+
+<h3>3.6 Implementação e pseudocódigo</h3>
+<p>O programa foi escrito em Python com NumPy e está no arquivo compactado entregue junto. São quatro arquivos: <code>dados.py</code> (as tabelas do enunciado), <code>ag.py</code> (cromossomo, decodificação, simulação de embarque, operadores e laço principal), <code>tabelas.py</code> (gera TAB_AV, TAB_AP, TAB_PV e TAB_MV a partir do melhor indivíduo e confere o plano) e <code>graficos.py</code>. A avaliação dos 100 indivíduos de uma geração roda em paralelo em 10 processos, e cada avaliação leva cerca de 10 ms.</p>
+<p>As estruturas de dados seguem as do enunciado. O cromossomo é guardado como cinco vetores (base, início, ativa, destinos e esperas). Um voo decodificado é a linha (aeronave, origem, destino, partida, chegada) e, depois do embarque, ganha o número de passageiros, formando a TAB_AV. Cada grupo de passageiros embarcado é a tupla (origem, destino, quantidade, voos), que vira um cartão por passageiro na TAB_AP. O pseudocódigo do laço principal é o seguinte.</p>
+<pre>dados: TAB_TV, TAB_OD, frota = 400, capacidade = 200
+
+população ← 50 indivíduos guiados pela demanda + 50 aleatórios
+para g = 0 .. 599:
+    para cada indivíduo (em paralelo):
+        voos ← decodifica(cromossomo)                 # TAB_AV sem passageiros
+        embarca diretos; depois uma escala (1 a 6 h)   # TAB_AP
+        F ← Σ tempos + 24·não_atendidos + c·voos
+    ordena a população por F
+    se melhora do melhor F em 30 gerações &lt; 1%: para
+    nova ← 3 melhores (elite)
+    enquanto |nova| &lt; 100:
+        pai, mãe ← roleta pelo ranking
+        filho1, filho2 ← cruzamento na fronteira entre aeronaves (90%)
+        nova ← nova + muta(filho1), muta(filho2)
+    população ← nova
+gera TAB_AV, TAB_AP, TAB_PV e TAB_MV do melhor indivíduo</pre>
+</section>
+
+{{RESULTADOS}}

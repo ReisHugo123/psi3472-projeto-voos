@@ -1,0 +1,17 @@
+{
+ "tempo_total": 663800,
+ "nao_atendidos": 0,
+ "atendidos": 242000,
+ "voos": 1449,
+ "voos_usados": 1266,
+ "avioes_usados": 361,
+ "ocupacao_media": 0.8423050379572119,
+ "tempo_medio": 2.7429752066115705,
+ "minimo_teorico": 658400,
+ "com_escala": 2100,
+ "diretos": 239900,
+ "voos_vazios": 183,
+ "horas_de_voo_frota": 4018,
+ "voos_por_aviao_media": 3.6225,
+ "conferencia": "OK"
+}

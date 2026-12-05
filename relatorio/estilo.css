@@ -1,0 +1,278 @@
+/* P1 de PSI-3442, na apresentacao de trabalho academico da ABNT NBR 14724 (a que as diretrizes da USP
+   seguem): A4, margens de 3 cm em cima e a esquerda e 2 cm embaixo e a direita, fonte 12, espaco 1,5,
+   recuo de paragrafo de 1,25 cm. Numero de pagina e carimbado pelo topdf.py no canto superior direito. */
+
+@page {
+  size: A4;
+  margin: 30mm 20mm 20mm 30mm;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 12pt; }
+
+body {
+  margin: 0;
+  font-family: "Times New Roman", Times, serif;
+  color: #000;
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+}
+
+p { margin: 0; text-indent: 1.25cm; }
+
+strong { font-weight: bold; }
+
+/* ---------- capa e folha de rosto (NBR 14724, 4.1 e 4.2.1.1) ---------- */
+
+.capa, .folha-rosto {
+  height: 246mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  break-after: page;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.capa p, .folha-rosto p { text-indent: 0; }
+
+.capa .instituicao { line-height: 1.5; }
+.capa .titulo, .folha-rosto .titulo { font-size: 14pt; line-height: 1.4; }
+.capa .subtitulo, .folha-rosto .subtitulo { text-transform: none; font-weight: normal; margin-top: 4mm; }
+
+.folha-rosto .natureza {
+  margin-left: 80mm;
+  text-align: justify;
+  text-transform: none;
+  font-weight: normal;
+  font-size: 11pt;
+  line-height: 1.15;
+}
+
+.folha-rosto .natureza p { text-indent: 0; margin-bottom: 3mm; }
+
+/* ---------- declaracao (pre-textual) ---------- */
+
+.declaracao { break-after: page; }
+
+/* ---------- titulos ---------- */
+
+/* secao primaria: negrito, caixa alta, separada do texto por um espaco (NBR 6024) */
+h2 {
+  font-size: 12pt;
+  font-weight: bold;
+  text-transform: uppercase;
+  text-align: left;
+  line-height: 1.5;
+  margin: 0 0 1.5em;
+  break-after: avoid;
+}
+
+/* titulo sem indicativo numerico (referencias, apendices, declaracao) vai centralizado */
+h2.centro { text-align: center; }
+
+.questao { margin-top: 2.2em; }
+.questao:first-of-type { margin-top: 0; }
+.apendice { break-before: page; }
+
+h3 {
+  font-size: 12pt;
+  font-weight: bold;
+  margin: 1.5em 0 0.5em;
+  text-align: left;
+  break-after: avoid;
+}
+
+/* ---------- enunciado: citacao direta longa (NBR 10520): recuo de 4 cm, fonte menor, espaco simples ---------- */
+
+.enunciado {
+  margin: 0 0 1.2em 40mm;
+  font-size: 10pt;
+  line-height: 1.2;
+  text-align: justify;
+  hyphens: manual;
+  break-inside: avoid;
+}
+
+.enunciado p { text-indent: 0; margin-bottom: 0.4em; }
+.enunciado p:last-child { margin-bottom: 0; }
+.enunciado.item { margin-top: 1.6em; break-after: avoid; }
+
+/* ---------- listas ---------- */
+
+ul, ol { margin: 0.3em 0 0.6em; padding-left: 1.9cm; }
+li { margin-bottom: 0.2em; }
+li p { text-indent: 0; }
+
+/* ---------- tabelas: titulo em cima, fonte embaixo, sem fio vertical ---------- */
+
+table.dados {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  line-height: 1.2;
+  margin: 1em 0 0.3em;
+  text-align: left;
+  border-top: 1.2px solid #000;
+  border-bottom: 1.2px solid #000;
+}
+
+table.dados caption {
+  caption-side: top;
+  text-align: center;
+  font-size: 10pt;
+  padding-bottom: 2mm;
+}
+
+table.dados th {
+  border-bottom: 0.8px solid #000;
+  padding: 1.6mm 2mm;
+  vertical-align: bottom;
+  font-weight: bold;
+}
+
+table.dados td {
+  padding: 1.3mm 2mm;
+  vertical-align: top;
+}
+
+table.dados tr { break-inside: avoid; }
+table.dados p { text-indent: 0; }
+table.dados tr.grupo td { padding-top: 2.2mm; }
+table.dados tr.grupo { break-after: avoid; }
+
+/* ---------- figuras: titulo em cima, fonte embaixo (NBR 14724, 5.8) ---------- */
+
+figure {
+  margin: 1.2em 0 1.2em;
+  text-align: center;
+  break-inside: avoid;
+}
+
+figure svg { width: 100%; max-height: 165mm; }  /* 165 mm: com menos, figura alta imprime rotulo abaixo de 6 pt */
+
+p.leg, p.fonte {
+  text-indent: 0;
+  font-size: 10pt;
+  line-height: 1.2;
+  text-align: center;
+}
+
+p.leg { margin-bottom: 2mm; }
+p.fonte { margin-top: 1.5mm; }
+table.dados + p.fonte { margin: 0 0 1em; }
+
+/* ---------- equacoes ---------- */
+
+.eq {
+  margin: 0.6em 0;
+  text-align: center;
+  font-family: "Cambria Math", "Times New Roman", serif;
+  font-size: 12pt;
+}
+
+.eq .num { float: right; }
+
+var, .sim {
+  font-family: "Cambria Math", "Times New Roman", serif;
+  font-style: italic;
+}
+
+/* ---------- nota de hipotese ---------- */
+
+.caixa {
+  border-left: 1.5px solid #555;
+  padding: 0.2em 0 0.2em 4mm;
+  margin: 0.8em 0;
+  font-size: 11pt;
+  line-height: 1.3;
+  break-inside: avoid;
+}
+
+.caixa p { text-indent: 0; }
+
+.caixa .rotulo {
+  display: block;
+  font-weight: bold;
+  font-size: 10pt;
+  margin-bottom: 1mm;
+}
+
+/* ---------- codigo ---------- */
+
+pre, code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 9pt;
+}
+
+pre {
+  margin: 0.6em 0 0.6em 1.25cm;
+  line-height: 1.2;
+  white-space: pre-wrap;
+  text-align: left;
+  break-inside: avoid;
+}
+
+/* ---------- citacao numerica (NBR 10520): numero em expoente ---------- */
+
+sup.cit {
+  font-size: 0.62em;
+  vertical-align: super;
+  line-height: 0;
+  margin-left: 0.5px;
+}
+
+/* ---------- referencias (NBR 6023): alinhadas a esquerda, espaco simples, uma linha em branco entre elas ---------- */
+
+ol.referencias {
+  padding-left: 8mm;
+  line-height: 1.15;
+  text-align: left;
+}
+
+ol.referencias li {
+  margin-bottom: 1em;
+  break-inside: avoid;
+}
+
+/* ---------- apendice de prompts ---------- */
+
+.prompt {
+  font-size: 10pt;
+  line-height: 1.2;
+  margin: 0.8em 0;
+  padding-left: 4mm;
+  border-left: 1.5px solid #000;
+}
+
+.prompt p, .prompt li { text-indent: 0; margin-bottom: 0.35em; }
+
+.prompt .quem {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 1mm;
+}
+
+.resposta-ia { border-left: 1.5px solid #999; }
+
+.prompt table.dados { font-size: 9pt; }
+
+small { font-size: 10pt; }
+
+/* a primeira pagina de texto comeca no topo, sem a margem de separacao entre questoes */
+.declaracao + .questao { margin-top: 0; }
+
+/* ---------- projeto PSI3472: figuras em PNG e codigo do anexo ---------- */
+figure img { width: 100%; }
+.anexo { break-before: page; }
+pre.codigo {
+  margin: 0.4em 0;
+  font-size: 7.6pt;
+  line-height: 1.15;
+  break-inside: auto;
+  border-left: 1px solid #999;
+  padding-left: 3mm;
+}

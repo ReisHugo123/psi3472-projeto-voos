@@ -1,0 +1,14 @@
+<table class="dados">
+<caption>Tabela {{TAB:longos}} – Mesmas rodadas com e sem o critério de parada</caption>
+<tr><th></th><th>custo 100, parou</th><th>custo 100, 600 ger.</th><th>aleatória, parou</th><th>aleatória, 600 ger.</th></tr>
+<tr><td>Geração final</td><td>{{custo100.ger}}</td><td>{{custo100_longo.ger}}</td><td>{{aleatoria.ger}}</td><td>{{aleatoria_longo.ger}}</td></tr>
+<tr><td>Fitness do melhor</td><td>{{custo100.fitF}}</td><td>{{custo100_longo.fitF}}</td><td>{{aleatoria.fitF}}</td><td>{{aleatoria_longo.fitF}}</td></tr>
+<tr><td>Voos no plano</td><td>{{custo100.voos}}</td><td>{{custo100_longo.voos}}</td><td>{{aleatoria.voos}}</td><td>{{aleatoria_longo.voos}}</td></tr>
+<tr><td>Voos vazios</td><td>{{custo100.voos_vazios}}</td><td>{{custo100_longo.voos_vazios}}</td><td>{{aleatoria.voos_vazios}}</td><td>{{aleatoria_longo.voos_vazios}}</td></tr>
+<tr><td>Aeronaves usadas</td><td>{{custo100.avioes_usados}}</td><td>{{custo100_longo.avioes_usados}}</td><td>{{aleatoria.avioes_usados}}</td><td>{{aleatoria_longo.avioes_usados}}</td></tr>
+<tr><td>Passageiros sem voo</td><td>{{custo100.nao_atendidos}}</td><td>{{custo100_longo.nao_atendidos}}</td><td>{{aleatoria.nao_atendidos}}</td><td>{{aleatoria_longo.nao_atendidos}}</td></tr>
+<tr><td>Tempo médio por passageiro (h)</td><td>{{custo100.tempo_medio}}</td><td>{{custo100_longo.tempo_medio}}</td><td>{{aleatoria.tempo_medio}}</td><td>{{aleatoria_longo.tempo_medio}}</td></tr>
+</table>
+<p class="fonte">Fonte: elaborada pelos autores.</p>
+<p>Sem o critério de parada, a rodada com custo 100 continua tirando voos por centenas de gerações: de {{custo100.voos}} voos na geração {{custo100.ger}}, onde o critério tinha parado, para {{custo100_longo.voos100}} na geração 100 e {{custo100_longo.voos}} na 600, com os voos vazios caindo de {{custo100.voos_vazios}} para {{custo100_longo.voos_vazios}} e {{custo100_longo.avioes_usados}} aeronaves em uso. O tempo médio dos passageiros quase não muda ({{custo100_longo.tempo_medio}} h contra {{base.tempo_medio}} h da base), ou seja, a maioria dos voos que saíram não fazia falta para ninguém. Mesmo assim, depois de 600 gerações ainda sobram {{custo100_longo.voos_vazios}} voos vazios e a curva ainda está descendo. O AG resolve o problema do custo, mas devagar, porque cada voo removido é uma melhora muito pequena perto do total do fitness, e só um critério de parada que não seja relativo ao total deixa isso acontecer.</p>
+<p>A rodada aleatória sem parada também continua melhorando, de {{aleatoria.fitF}} para {{aleatoria_longo.fitF}}, e reduz os passageiros sem voo de {{aleatoria.nao_atendidos}} para {{aleatoria_longo.nao_atendidos}}. Mas ela termina num plano bem pior que o da base: tempo médio de {{aleatoria_longo.tempo_medio}} h e {{aleatoria_longo.com_escala}} passageiros com escala, contra {{base.com_escala}} na base. O fitness final dela fica no mesmo nível do melhor indivíduo da geração 0 da rodada base ({{base.fit0}}).</p>

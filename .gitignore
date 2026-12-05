@@ -1,0 +1,6 @@
+__pycache__/
+*.zip
+resultados_longos.log
+# cartao por passageiro: 11 MB por rodada, so o da solucao entregue (base) vai pro repositorio
+resultados/*/TAB_AP.csv
+!resultados/base/TAB_AP.csv
