@@ -7,34 +7,38 @@
 body { margin: 0; font-family: "Segoe UI", Calibri, Arial, sans-serif; color: #1d2733; }
 .s { width: 338.67mm; height: 190.5mm; padding: 14mm 18mm 12mm; position: relative; break-after: page; overflow: hidden; }
 .s:last-child { break-after: auto; }
-h1 { font-size: 25pt; margin: 0 0 7mm; color: #123a63; font-weight: 600; }
-h1 small { font-size: 14pt; color: #5b6b7c; font-weight: 400; margin-left: 4mm; }
-p, li { font-size: 15pt; line-height: 1.4; margin: 0 0 3mm; }
+h1 { font-size: 29pt; margin: 0 0 8mm; color: #123a63; font-weight: 600; }
+h1 small { font-size: 16pt; color: #5b6b7c; font-weight: 400; margin-left: 4mm; }
+p, li { font-size: 18.5pt; line-height: 1.4; margin: 0 0 3.5mm; }
 ul { margin: 0; padding-left: 7mm; }
-li { margin-bottom: 2.5mm; }
+li { margin-bottom: 4mm; }
 .rod { position: absolute; bottom: 6mm; left: 18mm; right: 18mm; font-size: 9pt; color: #8b97a3; display: flex; justify-content: space-between; border-top: 0.5px solid #d4dae0; padding-top: 2mm; }
 .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: start; }
 .duas.l { grid-template-columns: 1.25fr 1fr; }
 .duas.r { grid-template-columns: 1fr 1.35fr; }
 img { width: 100%; display: block; }
 svg { width: 100%; }
-.box { background: #f1f5f9; border-left: 3px solid #123a63; padding: 4mm 6mm; margin-top: 4mm; }
-.box p { margin: 0; font-size: 14pt; }
+.box { background: #f1f5f9; border-left: 3px solid #123a63; padding: 5mm 7mm; margin-top: 5mm; }
+.box p { margin: 0; font-size: 17pt; }
 .alerta { border-left-color: #c0392b; background: #fbf0ee; }
 .num { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5mm; margin: 4mm 0 6mm; }
-.num div { background: #f1f5f9; border-radius: 3mm; padding: 6mm 4mm; text-align: center; }
-.num b { display: block; font-size: 25pt; color: #123a63; font-weight: 600; }
-.num span { font-size: 11pt; color: #4a5866; }
-table { border-collapse: collapse; width: 100%; font-size: 13pt; }
-th, td { padding: 2mm 3mm; text-align: left; border-bottom: 0.5px solid #d4dae0; }
+.num div { background: #f1f5f9; border-radius: 3mm; padding: 9mm 4mm; text-align: center; }
+.num b { display: block; font-size: 31pt; color: #123a63; font-weight: 600; }
+.num span { font-size: 13.5pt; color: #4a5866; }
+table { border-collapse: collapse; width: 100%; font-size: 16.5pt; }
+th, td { padding: 3mm 3mm; text-align: left; border-bottom: 0.5px solid #d4dae0; }
 th { color: #123a63; border-bottom: 1.2px solid #123a63; }
 td.n, th.n { text-align: right; }
-.eq { font-family: "Cambria Math", "Times New Roman", serif; font-size: 20pt; text-align: center; margin: 5mm 0; }
+table.compacta { font-size: 14.5pt; }
+table.compacta td, table.compacta th { padding: 1.6mm 3mm; }
+.duas.g { grid-template-columns: 1.7fr 1fr; gap: 8mm; }
+.duas.g li { font-size: 16.5pt; }
+.eq { font-family: "Cambria Math", "Times New Roman", serif; font-size: 25pt; text-align: center; margin: 5mm 0; }
 .capa { display: flex; flex-direction: column; justify-content: center; background: #123a63; color: #fff; }
 .capa h1 { color: #fff; font-size: 34pt; margin-bottom: 6mm; }
 .capa p { color: #d6e2ee; font-size: 16pt; }
-.leg { font-size: 11pt; color: #5b6b7c; margin-top: 1.5mm; }
-code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9; padding: 0 1.5mm; }
+.leg { font-size: 14pt; color: #5b6b7c; margin-top: 1.5mm; }
+code { font-family: Consolas, monospace; font-size: 15pt; background: #f1f5f9; padding: 0 1.5mm; }
 </style></head>
 <body>
 
@@ -67,8 +71,9 @@ code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9;
 
 <section class="s">
 <h1>Condições de contorno <small>enunciado + escolhas nossas</small></h1>
-<table>
+<table class="compacta">
 <tr><th>Condição</th><th>Valor</th><th>Origem</th></tr>
+<tr><td>Janela de decolagem</td><td>hora cheia, 6:00 a 21:00 (a TAREFA diz “06 e 22 hs”)</td><td>enunciado</td></tr>
 <tr><td>Tempo de solo da aeronave</td><td>≥ 1 h entre pousar e decolar</td><td>aula</td></tr>
 <tr><td>Escala do passageiro</td><td>entre 1 h e 6 h</td><td>mínimo do enunciado, máximo nosso</td></tr>
 <tr><td>Número de escalas</td><td>no máximo uma</td><td>nosso</td></tr>
@@ -177,7 +182,7 @@ code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9;
 <div>
 <ul>
 <li><b>Inicialização:</b> 50 guiados pela demanda (base e destinos proporcionais à TAB_OD) + 50 aleatórios</li>
-<li><b>Seleção:</b> roleta por <b>ranking</b> (pesos 100…1) + <b>elitismo</b> de 3. A roleta pelo valor do fitness virava sorteio uniforme (fitness próximos demais)</li>
+<li><b>Seleção:</b> roleta por <b>ranking</b> (pesos 100…1) + <b>elitismo</b> de 3. Testamos também a roleta proporcional ao fitness (próximo slide do resultado)</li>
 <li><b>Mutação:</b> 5% das aeronaves de cada filho: destino 55%, espera 25%, início 10%, base 5%, liga/desliga 5%</li>
 </ul>
 </div>
@@ -250,7 +255,7 @@ code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9;
 <section class="s">
 <h1>Atendidos e diversidade</h1>
 <img src="../figuras/atendidos_diversidade.png" style="width:88%;margin:0 auto">
-<p class="leg" style="text-align:center">Diversidade cai de 92% para menos de 10% em ~20 gerações: exploração no começo, refinamento por mutação depois.</p>
+<p class="leg" style="text-align:center">Diversidade cai de 92% para menos de 10% em ~20 gerações: exploração no começo, refinamento por mutação depois. Em laranja, a rodada com roleta proporcional.</p>
 <div class="rod"><span>PSI3472 · Projeto AG</span><span>Hugo dos Reis · Wender Souza</span></div>
 </section>
 
@@ -269,7 +274,7 @@ code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9;
 
 <section class="s">
 <h1>Custo por voo e o critério de parada</h1>
-<div class="duas l">
+<div class="duas g">
 <div><img src="../figuras/custo_voo.png"></div>
 <div>
 <ul>
@@ -285,6 +290,29 @@ code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9;
 </section>
 
 <section class="s">
+<h1>Seleção: ranking × roleta proporcional <small>mesma semente, só a seleção muda</small></h1>
+<div class="duas l">
+<table>
+<tr><th></th><th class="n">ranking (base)</th><th class="n">proporcional (1/F)</th></tr>
+<tr><td>Geração em que parou</td><td class="n">41</td><td class="n">53</td></tr>
+<tr><td>Fitness final</td><td class="n">661.700</td><td class="n">672.700</td></tr>
+<tr><td>Acima do mínimo teórico</td><td class="n">0,50%</td><td class="n">2,17%</td></tr>
+<tr><td>Passageiros com escala</td><td class="n">1.900</td><td class="n">6.000</td></tr>
+<tr><td>Pior acima do melhor (g20)</td><td class="n">3,7%</td><td class="n">31%</td></tr>
+<tr><td>Diversidade na geração 40</td><td class="n">6%</td><td class="n">44%</td></tr>
+</table>
+<div>
+<ul>
+<li>Com 1/F, o melhor tem só uns 31% a mais de chance que o pior: pressão de seleção fraca</li>
+<li>Com ranking, o melhor tem 100× a chance do pior, por mais próximos que os fitness estejam</li>
+</ul>
+<div class="box"><p>O ranking derruba a diversidade mais rápido, mas aqui compensou: a base já começa perto do mínimo.</p></div>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · Projeto AG</span><span>Hugo dos Reis · Wender Souza</span></div>
+</section>
+
+<section class="s">
 <h1>Análise crítica</h1>
 <div class="duas">
 <div>
@@ -293,7 +321,7 @@ code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9;
 <li>Demanda sem horário: qualquer voo direto é ótimo, então o problema fica fácil (0,50% do mínimo)</li>
 <li>Objetivo múltiplo sem pesos no enunciado: os pesos (24 h, <i>c</i>) são escolha nossa</li>
 <li>Sem custo da companhia, slots, volta à base, tripulação</li>
-<li>Total da TAB_TV no enunciado: 34480; soma das linhas: 33480</li>
+<li>Enunciado: total da TAB_TV 34480 (soma real 33480); janela 21 h × 22 h</li>
 </ul>
 </div>
 <div>
@@ -301,7 +329,7 @@ code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9;
 <ul>
 <li>Consistência por construção: zero indivíduos inválidos</li>
 <li>A inicialização guiada faz a maior parte do trabalho</li>
-<li>Convergência rápida: depois de ~20 gerações, vira busca local</li>
+<li>Convergência rápida: depois de ~20 gerações, vira busca local (o ranking acelera, mas a proporcional foi pior)</li>
 <li>Embarque guloso: nota do plano <b>+</b> da regra de embarque (ótimo seria fluxo de custo mínimo)</li>
 <li>Parada relativa de 1% não enxerga parcelas pequenas do fitness</li>
 </ul>
@@ -325,7 +353,7 @@ code { font-family: Consolas, monospace; font-size: 12.5pt; background: #f1f5f9;
 <ul>
 <li>Tabelas transcritas: somas de linha e coluna batendo com o PDF</li>
 <li>Plano final: conferência independente em <code>tabelas.py</code></li>
-<li>Trocamos a roleta pelo valor do fitness pela roleta por ranking depois de ver que ela não selecionava nada</li>
+<li>Escolhas testadas numa rodada à parte, com a mesma semente: inicialização guiada, custo por voo, ranking × proporcional</li>
 </ul>
 </div>
 </div>

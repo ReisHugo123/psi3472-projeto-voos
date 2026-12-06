@@ -14,7 +14,7 @@ RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, RAIZ)
 from dados import OD, TV  # noqa: E402
 
-RODADAS = ["base", "aleatoria", "custo20", "custo100", "custo100_longo", "aleatoria_longo"]
+RODADAS = ["base", "aleatoria", "custo20", "custo100", "custo100_longo", "aleatoria_longo", "proporcional"]
 
 
 def inteiro(x):
@@ -66,6 +66,12 @@ for r in RODADAS:
     if para is not None:
         D[f"{r}.voos_para1"] = inteiro(H[para]["voos"])
         D[f"{r}.fit_para1"] = inteiro(H[para]["fit_melhor"])
+    # pressao de selecao: quanto o pior da populacao esta acima do melhor, e a diversidade
+    for g in (20, 40):
+        if g < len(H):
+            pct = 100 * (H[g]["fit_pior"] / H[g]["fit_melhor"] - 1)
+            D[f"{r}.pior_acima{g}"] = dec(pct, 0 if pct >= 10 else 1)
+            D[f"{r}.div{g}"] = dec(100 * H[g]["diversidade"], 0)
     # melhor fitness numa geracao fixa (para comparar curvas)
     for g in (50, 100, 200, 300):
         if g < len(H):
@@ -87,6 +93,26 @@ def codigo(m):
 
 
 corpo = re.sub(r"\{\{CODIGO:([a-z_]+\.py)\}\}", codigo, corpo)
+
+
+def trechos():
+    """Primeiras linhas das tabelas geradas na rodada base, para mostrar o formato no relatorio."""
+    import html as h
+    pasta = os.path.join(RAIZ, "resultados", "base")
+    ler = lambda n: open(os.path.join(pasta, n), encoding="utf-8").read().splitlines()
+    av, ap, pv, mv = ler("TAB_AV.csv"), ler("TAB_AP.csv"), ler("TAB_PV.txt"), ler("TAB_MV.csv")
+    escala = next(l for l in ap[1:] if "|" in l)
+    corta = lambda l, n: ";".join(l.split(";")[:n]) + ";..."
+    txt = ("TAB_AV.csv  (um voo por linha)\n" + "\n".join(av[:4]) + "\n...\n\n"
+           "TAB_AP.csv  (um cartao por passageiro; o ultimo tem escala)\n" + "\n".join(ap[:2]) + "\n"
+           + escala + "\n...\n\n"
+           "TAB_PV.txt  (plano diario por aeronave)\n" + "\n".join(pv[:3]) + "\n  ...\n\n"
+           "TAB_MV.csv  (trecho x horario de partida; celula = voos naquele horario)\n"
+           + corta(mv[0], 8) + "\n" + corta(mv[1], 8) + "\n...")
+    return '<pre class="codigo">' + h.escape(txt) + "</pre>"
+
+
+corpo = corpo.replace("{{TRECHOS}}", trechos())
 
 # figuras e tabelas numeradas na ordem de primeira aparicao
 for tipo in ("FIG", "TAB"):

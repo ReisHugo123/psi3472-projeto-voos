@@ -28,6 +28,7 @@ python ag.py --pop 100 --geracoes 600 --custo_voo 20 --saida resultados/custo20
 python ag.py --pop 100 --geracoes 600 --custo_voo 100 --saida resultados/custo100
 python ag.py --pop 100 --geracoes 600 --custo_voo 100 --melhora_min 0 --saida resultados/custo100_longo
 python ag.py --pop 100 --geracoes 600 --aleatoria --melhora_min 0 --saida resultados/aleatoria_longo
+python ag.py --pop 100 --geracoes 600 --selecao proporcional --saida resultados/proporcional
 python tabelas.py resultados/base        # repetir para cada rodada
 python graficos.py
 ```

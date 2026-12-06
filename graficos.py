@@ -13,8 +13,10 @@ os.makedirs(FIG, exist_ok=True)
 plt.rcParams.update({"font.size": 10, "axes.grid": True, "grid.alpha": 0.3, "figure.dpi": 150})
 NOME = {"base": "base (custo 0)", "aleatoria": "pop. inicial aleatória",
         "aleatoria_longo": "pop. inicial aleatória", "custo100_longo": "custo 100 h/voo",
-        "custo20": "custo 20 h/voo", "custo100": "custo 100 h/voo"}
-COR = {"base": "#1f77b4", "aleatoria": "#d62728", "aleatoria_longo": "#d62728", "custo100_longo": "#9467bd", "custo20": "#2ca02c", "custo100": "#9467bd"}
+        "custo20": "custo 20 h/voo", "custo100": "custo 100 h/voo",
+        "proporcional": "roleta proporcional"}
+COR = {"base": "#1f77b4", "aleatoria": "#d62728", "aleatoria_longo": "#d62728", "custo100_longo": "#9467bd", "custo20": "#2ca02c", "custo100": "#9467bd",
+       "proporcional": "#ff7f0e"}
 MIN = (OD * TV).sum()
 
 
@@ -27,11 +29,12 @@ def longo(r):
     return r + "_longo" if os.path.exists(os.path.join(R, r + "_longo", "historico.json")) else r
 
 
-def marca_parada(a, r):
+def marca_parada(a, r, embaixo=False):
     if longo(r) != r:
         g = hist(r)[-1]["geracao"]
         a.axvline(g, color=COR[r], ls=":", lw=1)
-        a.annotate(f"critério de 1% pararia aqui (g{g})", (g, a.get_ylim()[1]), xytext=(3, -12),
+        y = a.get_ylim()[0] if embaixo else a.get_ylim()[1]
+        a.annotate(f"critério de 1% pararia aqui (g{g})", (g, y), xytext=(3, 5 if embaixo else -12),
                    textcoords="offset points", fontsize=7, color=COR[r])
 
 
@@ -57,9 +60,9 @@ for a in ax:
     a.set_ylabel("fitness (mil passageiro·hora)")
 ax[0].set_title("Escala completa")
 marca_parada(ax[0], "aleatoria")
-ax[1].set_title("Zoom perto do mínimo teórico")
+ax[1].set_title("Zoom na rodada base, perto do mínimo")
 ax[1].set_ylim(MIN / 1e3 * 0.995, MIN / 1e3 * 1.10)
-ax[1].set_xlim(-5, 120)
+ax[1].set_xlim(-1, hist("base")[-1]["geracao"] + 4)
 ax[0].legend(fontsize=7)
 salva("evolucao_fitness.png")
 
@@ -70,9 +73,9 @@ fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
 ax[0].plot(g, [x["atendidos"] / 1e3 for x in h], color=COR["aleatoria"])
 ax[0].axhline(OD.sum() / 1e3, color="k", ls=":", label="demanda total (242 mil)")
 ax[0].set_xlabel("geração"); ax[0].set_ylabel("passageiros atendidos (mil)")
-ax[0].set_title("Melhor indivíduo de cada geração"); ax[0].legend(fontsize=8)
-marca_parada(ax[0], "aleatoria")
-for r in (longo("aleatoria"), "base"):
+ax[0].set_title("Melhor indivíduo de cada geração"); ax[0].legend(fontsize=8, loc="center right")
+marca_parada(ax[0], "aleatoria", embaixo=True)
+for r in [longo("aleatoria"), "base"] + (["proporcional"] if "proporcional" in rodadas else []):
     hh = hist(r)
     ax[1].plot([x["geracao"] for x in hh], [100 * x["diversidade"] for x in hh], color=COR[r], label=NOME[r])
 ax[1].set_xlabel("geração"); ax[1].set_ylabel("genes de destino diferentes do melhor (%)")

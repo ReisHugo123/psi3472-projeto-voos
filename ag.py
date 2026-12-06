@@ -128,9 +128,10 @@ def individuo_aleatorio(rng, guiado):
 
 
 # ---------- operadores geneticos ----------
-def seleciona(rng, n_pop, n):
+def seleciona(rng, n_pop, n, fit=None):
     # roleta pelo ranking: o 1o tem peso n_pop, o ultimo peso 1 (ninguem fica de fora)
-    peso = np.arange(n_pop, 0, -1, dtype=float)
+    # com fit (so para comparar): roleta proporcional ao fitness, peso 1/F porque F e minimizado
+    peso = np.arange(n_pop, 0, -1, dtype=float) if fit is None else 1.0 / np.asarray(fit)
     return rng.choice(n_pop, n, p=peso / peso.sum())
 
 
@@ -162,7 +163,7 @@ def muta(rng, ind, taxa):
 
 # ---------- laco principal ----------
 def roda(pop=60, geracoes=400, guiada=True, elite=3, p_cruz=0.9, taxa_mut=0.05, custo_voo=0.0,
-         janela=30, melhora_min=0.01, semente=1, saida="resultados/base", procs=10):
+         janela=30, melhora_min=0.01, semente=1, saida="resultados/base", procs=10, selecao="ranking"):
     rng = np.random.default_rng(semente)
     populacao = [individuo_aleatorio(rng, guiado=guiada and i % 2 == 0) for i in range(pop)]
     hist = []
@@ -188,7 +189,7 @@ def roda(pop=60, geracoes=400, guiada=True, elite=3, p_cruz=0.9, taxa_mut=0.05, 
                 break
             nova = [populacao[i] for i in range(elite)]          # elitismo
             while len(nova) < pop:
-                i, j = seleciona(rng, pop, 2)
+                i, j = seleciona(rng, pop, 2, fit if selecao == "proporcional" else None)
                 f1, f2 = (cruza(rng, populacao[i], populacao[j]) if rng.random() < p_cruz
                           else (populacao[i], populacao[j]))
                 nova += [muta(rng, f1, taxa_mut), muta(rng, f2, taxa_mut)]
@@ -197,7 +198,7 @@ def roda(pop=60, geracoes=400, guiada=True, elite=3, p_cruz=0.9, taxa_mut=0.05, 
     os.makedirs(saida, exist_ok=True)
     np.savez(os.path.join(saida, "melhor.npz"), *populacao[0])
     params = dict(pop=pop, guiada=guiada, geracoes=geracoes, elite=elite, p_cruz=p_cruz, taxa_mut=taxa_mut,
-                  custo_voo=custo_voo, janela=janela, melhora_min=melhora_min, semente=semente,
+                  custo_voo=custo_voo, janela=janela, melhora_min=melhora_min, semente=semente, selecao=selecao,
                   K=K, conexao_max=CONEXAO_MAX, penalidade=PENALIDADE, segundos=round(time.time() - t0))
     with open(os.path.join(saida, "historico.json"), "w") as f:
         json.dump({"parametros": params, "historico": hist}, f, indent=1)
@@ -213,7 +214,8 @@ if __name__ == "__main__":
     ap.add_argument("--semente", type=int, default=1)
     ap.add_argument("--melhora_min", type=float, default=0.01, help="0 desliga o criterio de parada")
     ap.add_argument("--aleatoria", action="store_true", help="populacao inicial sem guia pela demanda")
+    ap.add_argument("--selecao", choices=["ranking", "proporcional"], default="ranking")
     ap.add_argument("--saida", default="resultados/base")
     a = ap.parse_args()
     roda(pop=a.pop, geracoes=a.geracoes, guiada=not a.aleatoria, taxa_mut=a.taxa_mut, custo_voo=a.custo_voo,
-         melhora_min=a.melhora_min, semente=a.semente, saida=a.saida)
+         melhora_min=a.melhora_min, semente=a.semente, saida=a.saida, selecao=a.selecao)
