@@ -30,13 +30,14 @@ code { font-family: Consolas, monospace; font-size: 14.5pt; padding: 0 1.5mm; }
 /* tema editorial: fundo branco, titulo em serifa (Georgia), texto em Segoe UI, uma cor de destaque (tijolo) */
 body { font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; color: #1c1c1c; }
 .s { background: #fff; padding-top: 14mm; }
-.tag { display: flex; align-items: center; gap: 3mm; font-size: 12pt; letter-spacing: 0.14em; text-transform: uppercase; color: #b4432f; margin-bottom: 3mm; font-weight: 600; }
-.tag::before { content: ""; width: 12mm; height: 1.6px; background: #b4432f; }
+.tag { display: flex; align-items: center; gap: 0; font-size: 12pt; letter-spacing: 0.14em; text-transform: uppercase; color: #b4432f; margin-bottom: 3mm; font-weight: 600; }
+.tag span.n { padding-right: 3mm; margin-right: 3mm; border-right: 1.6px solid #b4432f; }
+.tag span:not(.n) { color: #77736e; }
 h1 { font-family: Georgia, serif; font-size: 33pt; font-weight: 400; margin: 0 0 8mm; letter-spacing: -0.005em; }
 h1 small { font-family: "Segoe UI", sans-serif; font-size: 15pt; color: #77736e; margin-left: 4mm; }
 p, li { font-size: 18.5pt; line-height: 1.4; margin: 0 0 3.5mm; }
-li { margin-bottom: 4mm; padding-left: 1.5mm; }
-ul { list-style: "–"; }
+li { margin-bottom: 4mm; padding-left: 2mm; }
+ul { list-style: disc; }
 li::marker { color: #b4432f; }
 b, strong { font-weight: 600; }
 .duas.g li { font-size: 16.5pt; }
