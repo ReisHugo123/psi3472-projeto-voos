@@ -158,7 +158,7 @@
 <p>O critério de parada compara o melhor fitness de agora com o de 30 gerações atrás. Comparar com a geração imediatamente anterior não funciona com elitismo, porque o melhor fica igual por várias gerações seguidas e o programa pararia cedo demais.</p>
 
 <h3>3.6 Implementação e pseudocódigo</h3>
-<p>O programa foi escrito em Python com NumPy e está no arquivo compactado entregue junto. São quatro arquivos: <code>dados.py</code> (as tabelas do enunciado), <code>ag.py</code> (cromossomo, decodificação, simulação de embarque, operadores e laço principal), <code>tabelas.py</code> (gera TAB_AV, TAB_AP, TAB_PV e TAB_MV a partir do melhor indivíduo e confere o plano) e <code>graficos.py</code>. A avaliação dos 100 indivíduos de uma geração roda em paralelo em 10 processos, e cada avaliação leva cerca de 10 ms.</p>
+<p>O programa foi escrito em Python com NumPy, e os três arquivos centrais estão no Anexo A. São quatro arquivos: <code>dados.py</code> (as tabelas do enunciado), <code>ag.py</code> (cromossomo, decodificação, simulação de embarque, operadores e laço principal), <code>tabelas.py</code> (gera TAB_AV, TAB_AP, TAB_PV e TAB_MV a partir do melhor indivíduo e confere o plano) e <code>graficos.py</code>. A avaliação dos 100 indivíduos de uma geração roda em paralelo em 10 processos, e cada avaliação leva cerca de 10 ms.</p>
 <p>As estruturas de dados seguem as do enunciado, mas sem classes. O enunciado sugere orientação a objetos, e preferimos vetores do NumPy porque o AG decodifica e simula milhares de planos de 400 aeronaves, e com vetores cada avaliação fica em uns 10 ms. As entidades do enunciado (aeronave, voo, passageiro) aparecem como linhas das tabelas geradas no fim. O cromossomo é guardado como cinco vetores (base, início, ativa, destinos e esperas). Um voo decodificado é a linha (aeronave, origem, destino, partida, chegada) e, depois do embarque, ganha o número de passageiros, formando a TAB_AV. Cada grupo de passageiros embarcado é a tupla (origem, destino, quantidade, voos), que vira um cartão por passageiro na TAB_AP. O pseudocódigo do laço principal é o seguinte.</p>
 <pre>dados: TAB_TV, TAB_OD, frota = 400, capacidade = 200
 
@@ -235,7 +235,7 @@ gera TAB_AV, TAB_AP, TAB_PV e TAB_MV do melhor indivíduo</pre>
 <img src="../figuras/partidas_por_hora.png" alt="" style="width:52%;vertical-align:middle">
 <p class="fonte">Fonte: elaborada pelos autores.</p>
 </figure>
-<p>As tabelas pedidas no enunciado estão no arquivo compactado, em <code>resultados/base/</code>: a TAB_AV.csv tem os 1.601 voos com aeronave, horários e passageiros, a TAB_AP.csv tem uma linha por passageiro (242.000 linhas) com os voos que ele pega, a TAB_PV.txt é o plano diário no formato do enunciado (<code>aeronave001{A001V1, A001V2, ...}</code>) e a TAB_MV.csv é o mapa de voos, com uma linha por trecho e uma coluna por horário de partida. A figura a seguir mostra as primeiras linhas de cada uma.</p>
+<p>As tabelas pedidas no enunciado são geradas pelo <code>tabelas.py</code> em <code>resultados/base/</code> e ficam no repositório do grupo, já que o e-disciplinas não aceita arquivo compactado: a TAB_AV.csv tem os 1.601 voos com aeronave, horários e passageiros, a TAB_AP.csv tem uma linha por passageiro (242.000 linhas) com os voos que ele pega, a TAB_PV.txt é o plano diário no formato do enunciado (<code>aeronave001{A001V1, A001V2, ...}</code>) e a TAB_MV.csv é o mapa de voos, com uma linha por trecho e uma coluna por horário de partida. A figura a seguir mostra as primeiras linhas de cada uma.</p>
 <figure>
 <p class="leg">Figura 8 – Primeiras linhas das tabelas geradas pelo programa (rodada base)</p>
 <pre class="codigo">TAB_AV.csv  (um voo por linha)
@@ -330,7 +330,7 @@ MA;BE;A207V1 A229V1;A236V1;;;A163V2;;...
 
 <section class="questao anexo">
 <h2 class="centro">Anexo A – Código do programa</h2>
-<p>Código gerado com apoio de IA (ver a declaração no início) e revisado por nós. Vão aqui os três arquivos centrais. O <code>graficos.py</code>, os resultados de todas as rodadas e as tabelas TAB_AV, TAB_AP, TAB_PV e TAB_MV estão no arquivo compactado entregue junto. Para reproduzir: <code>python ag.py --pop 100 --geracoes 600 --saida resultados/base</code> e depois <code>python tabelas.py resultados/base</code>.</p>
+<p>Código gerado com apoio de IA (ver a declaração no início) e revisado por nós. Vão aqui os três arquivos centrais. O <code>graficos.py</code>, os resultados de todas as rodadas e as tabelas TAB_AV, TAB_AP, TAB_PV e TAB_MV completas ficam no repositório do grupo e podemos enviar se for pedido. Para reproduzir: <code>python ag.py --pop 100 --geracoes 600 --saida resultados/base</code> e depois <code>python tabelas.py resultados/base</code>.</p>
 <h3>A.1 dados.py</h3>
 <pre class="codigo"># Dados do enunciado: tempos de voo (TAB_TV, em minutos) e demanda origem-destino (TAB_OD).
 # Linhas = origem, colunas = destino, na ordem de AEROPORTOS.
