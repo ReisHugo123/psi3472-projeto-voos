@@ -2,6 +2,31 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>PSI3472 – Projeto: malha aérea com algoritmo genético (slides)</title>
 <style>
+/* layout comum aos tres temas: tamanho do slide 16:9, grades e rodape numerado */
+@page { size: 338.67mm 190.5mm; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; counter-reset: sl; }
+.s { width: 338.67mm; height: 190.5mm; padding: 12mm 18mm 14mm; position: relative; break-after: page; overflow: hidden; }
+.s:last-child { break-after: auto; }
+.s:not(.capa) { counter-increment: sl; }
+ul { margin: 0; padding-left: 7mm; }
+.rod { position: absolute; bottom: 5mm; left: 18mm; right: 18mm; display: flex; gap: 8mm; padding-top: 2.2mm; }
+.rod span:nth-child(2) { margin-left: auto; }
+.rod .pg::before { content: counter(sl, decimal-leading-zero) " / 17"; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: start; }
+.duas.l { grid-template-columns: 1.25fr 1fr; }
+.duas.r { grid-template-columns: 1fr 1.35fr; }
+.duas.g { grid-template-columns: 1.7fr 1fr; gap: 8mm; }
+img { width: 100%; display: block; }
+svg { width: 100%; max-height: 88mm; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; }
+td.n, th.n { text-align: right; }
+.num { display: grid; grid-template-columns: repeat(5, 1fr); }
+.num b, .num span { display: block; }
+.eq { font-family: "Cambria Math", "Times New Roman", serif; font-size: 25pt; text-align: center; margin: 5mm 0; }
+code { font-family: Consolas, monospace; font-size: 14.5pt; padding: 0 1.5mm; }
 /* identidade: sinalizacao de aeroporto (preto + amarelo) e cartao de embarque, fonte Bahnschrift (DIN) */
 @page { size: 338.67mm 190.5mm; margin: 0; }
 * { box-sizing: border-box; }
@@ -92,6 +117,7 @@ code { font-family: Consolas, monospace; font-size: 14.5pt; background: #ebe6db;
 </div>
 </div>
 </section>
+
 
 <section class="s">
 <div class="tag"><span class="n">01</span><span>PROBLEMA</span></div>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>PSI3472 – Projeto: malha aérea com algoritmo genético (slides)</title>
+<style>
+/* layout comum aos tres temas: tamanho do slide 16:9, grades e rodape numerado */
+@page { size: 338.67mm 190.5mm; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; counter-reset: sl; }
+.s { width: 338.67mm; height: 190.5mm; padding: 12mm 18mm 14mm; position: relative; break-after: page; overflow: hidden; }
+.s:last-child { break-after: auto; }
+.s:not(.capa) { counter-increment: sl; }
+ul { margin: 0; padding-left: 7mm; }
+.rod { position: absolute; bottom: 5mm; left: 18mm; right: 18mm; display: flex; gap: 8mm; padding-top: 2.2mm; }
+.rod span:nth-child(2) { margin-left: auto; }
+.rod .pg::before { content: counter(sl, decimal-leading-zero) " / 17"; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: start; }
+.duas.l { grid-template-columns: 1.25fr 1fr; }
+.duas.r { grid-template-columns: 1fr 1.35fr; }
+.duas.g { grid-template-columns: 1.7fr 1fr; gap: 8mm; }
+img { width: 100%; display: block; }
+svg { width: 100%; max-height: 88mm; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; }
+td.n, th.n { text-align: right; }
+.num { display: grid; grid-template-columns: repeat(5, 1fr); }
+.num b, .num span { display: block; }
+.eq { font-family: "Cambria Math", "Times New Roman", serif; font-size: 25pt; text-align: center; margin: 5mm 0; }
+code { font-family: Consolas, monospace; font-size: 14.5pt; padding: 0 1.5mm; }
+/* tema institucional: cores da USP (azul 1094AB, amarelo FCB421, cinza 64666A), Calibri, fundo branco */
+body { font-family: Calibri, "Segoe UI", sans-serif; color: #2b2d30; }
+.s { background: #fff; padding-top: 17mm; }
+.s:not(.capa)::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6mm; background: #1094ab; }
+.s:not(.capa)::after { content: ""; position: absolute; top: 6mm; left: 0; right: 0; height: 1.3mm; background: #fcb421; }
+.tag { font-size: 12.5pt; letter-spacing: 0.06em; text-transform: uppercase; color: #64666a; margin-bottom: 1.5mm; }
+.tag span.n { color: #1094ab; font-weight: 700; margin-right: 2mm; }
+h1 { font-size: 31pt; margin: 0 0 7mm; font-weight: 700; color: #0d6f82; }
+h1 small { font-size: 16pt; color: #64666a; font-weight: 400; margin-left: 4mm; }
+p, li { font-size: 20pt; line-height: 1.32; margin: 0 0 3.5mm; }
+li { margin-bottom: 3.5mm; }
+li::marker { color: #1094ab; }
+b, strong { font-weight: 700; }
+.duas.g li { font-size: 18pt; }
+.rod { border-top: 1px solid #d0d3d6; font-size: 10.5pt; color: #64666a; }
+.rod .pg::before { color: #0d6f82; font-weight: 700; }
+.s svg text { font-family: Calibri, sans-serif !important; }
+.box { background: #eef7f9; border: 1px solid #c5e4eb; border-radius: 1.5mm; padding: 4.5mm 6mm; margin-top: 5mm; }
+.box p { margin: 0; font-size: 18pt; }
+.box b { color: #0d6f82; }
+.alerta { background: #fff7e3; border-color: #f6d27e; }
+.alerta b { color: #8a5a00; }
+.num { gap: 5mm; margin: 2mm 0 7mm; }
+.num div { background: #fff; border: 1px solid #d0d3d6; border-top: 4px solid #1094ab; border-radius: 1.5mm; padding: 6mm 4mm; text-align: center; }
+.num b { font-size: 31pt; color: #0d6f82; font-weight: 700; }
+.num span { font-size: 13pt; color: #64666a; margin-top: 1mm; line-height: 1.25; }
+table { font-size: 17pt; }
+th, td { padding: 2.5mm 3mm; border-bottom: 1px solid #e1e4e6; }
+th { background: #1094ab; color: #fff; font-weight: 700; border-bottom: none; }
+tr:nth-child(even) td { background: #f4f9fa; }
+table.compacta { font-size: 15.5pt; }
+table.compacta td, table.compacta th { padding: 1.5mm 3mm; }
+.leg { font-size: 14pt; color: #64666a; margin-top: 1.5mm; }
+code { background: #eef1f3; }
+/* capa */
+.capa { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 30mm; }
+.capa::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9mm; background: #1094ab; }
+.capa::after { content: ""; position: absolute; left: 0; right: 0; bottom: 9mm; height: 1.6mm; background: #fcb421; }
+.capa .inst { font-size: 14pt; letter-spacing: 0.08em; text-transform: uppercase; color: #64666a; line-height: 1.5; margin: 0 0 14mm; }
+.capa .inst b { color: #0d6f82; }
+.capa h1 { font-size: 38pt; line-height: 1.15; margin: 0 0 6mm; }
+.capa .disc { font-size: 17pt; color: #64666a; margin: 0 0 14mm; }
+.capa .autores { font-size: 19pt; margin: 0 0 2mm; }
+.capa .prof { font-size: 16pt; color: #64666a; margin: 0; }
+</style></head>
+<body>
+
+<section class="s capa">
+<p class="inst"><b>Universidade de São Paulo</b><br>Escola Politécnica<br>Departamento de Engenharia de Sistemas Eletrônicos</p>
+<h1>Planejamento da malha aérea nacional<br>com algoritmo genético</h1>
+<p class="disc">PSI3472 – Sistemas Eletrônicos Inteligentes II · Projeto final, parte 2</p>
+<p class="autores">Hugo dos Reis (12544308) · Wender Souza (13783054)</p>
+<p class="prof">Prof. Marcio Lobo Netto · São Paulo, dezembro de 2026</p>
+</section>
+
+
+<section class="s">
+<div class="tag"><span class="n">01</span><span>PROBLEMA</span></div>
+<h1>O problema</h1>
+<div class="duas l">
+<div>
+<ul>
+<li>14 aeroportos, demanda de <b>242.000 passageiros</b> num dia (TAB_OD)</li>
+<li>Até <b>400 aeronaves</b> de 200 lugares</li>
+<li>Partidas em hora cheia, das 6:00 às 21:00, com tempos de voo da TAB_TV (1 a 6 h)</li>
+<li>Conexão de no mínimo 1 h</li>
+<li>Objetivo: atender todo mundo no menor tempo, de preferência com voo direto</li>
+</ul>
+</div>
+<div>
+<div class="box"><p><b>Régua:</b> se todos voassem direto, o total seria <b>658.400 passageiro·h</b>, ou <b>2,72 h</b> por passageiro. Nenhuma solução fica abaixo disso.</p></div>
+<div class="box"><p><b>Espaço de busca:</b> 2.912 voos possíveis por dia (14 × 13 × 16), e cada aeronave encadeia vários. Não há fórmula para o tempo dos passageiros: ele só aparece simulando o embarque.</p></div>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">01</span><span>PROBLEMA</span></div>
+<h1>Condições de contorno <small>enunciado + escolhas nossas</small></h1>
+<table class="compacta">
+<tr><th>Condição</th><th>Valor</th><th>Origem</th></tr>
+<tr><td>Janela de decolagem</td><td>hora cheia, 6:00 a 21:00 (a TAREFA diz “06 e 22 hs”)</td><td>enunciado</td></tr>
+<tr><td>Tempo de solo da aeronave</td><td>≥ 1 h entre pousar e decolar</td><td>aula</td></tr>
+<tr><td>Escala do passageiro</td><td>entre 1 h e 6 h</td><td>mínimo do enunciado, máximo nosso</td></tr>
+<tr><td>Número de escalas</td><td>no máximo uma</td><td>nosso</td></tr>
+<tr><td>Prioridade de embarque</td><td>direto antes de escala, itinerário mais curto antes</td><td>enunciado</td></tr>
+<tr><td>Tempo de viagem</td><td>partida do 1º voo até chegada do último (espera da escala inclusa)</td><td>nosso</td></tr>
+<tr><td>Passageiro não atendido</td><td>vale 24 h no fitness</td><td>aula</td></tr>
+<tr><td>Fim do dia</td><td>aeronave não precisa voltar à base</td><td>nosso</td></tr>
+</table>
+<p class="leg">Tempo esperando em casa até o voo não conta: o enunciado diz que o passageiro aceita o horário oferecido. Isso pesa muito no resultado.</p>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">02</span><span>MÉTODO</span></div>
+<h1>Abordagem: o ciclo do AG</h1>
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman" font-size="12">
+<defs><marker id="s" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
+<g fill="none" stroke="#000" stroke-width="1.2">
+<rect x="10" y="20" width="140" height="60" rx="6"/><rect x="180" y="20" width="140" height="60" rx="6"/>
+<rect x="350" y="20" width="140" height="60" rx="6"/><rect x="500" y="20" width="130" height="60" rx="6"/>
+<rect x="350" y="150" width="140" height="60" rx="6"/><rect x="180" y="150" width="140" height="60" rx="6"/>
+<path d="M150 50 H178" marker-end="url(#s)"/><path d="M320 50 H348" marker-end="url(#s)"/><path d="M490 50 H498" marker-end="url(#s)"/>
+<path d="M565 80 V180 H492" marker-end="url(#s)"/><path d="M350 180 H322" marker-end="url(#s)"/><path d="M250 150 V82" marker-end="url(#s)"/>
+</g>
+<g text-anchor="middle">
+<text x="80" y="42">População inicial</text><text x="80" y="58">100 planos (metade</text><text x="80" y="72">guiada pela demanda)</text>
+<text x="250" y="42">Avaliação</text><text x="250" y="58">decodifica + simula</text><text x="250" y="72">o embarque</text>
+<text x="420" y="42">Ordenação e</text><text x="420" y="58">seleção por ranking</text><text x="420" y="72">(3 de elite passam)</text>
+<text x="565" y="42">Cruzamento</text><text x="565" y="58">na fronteira entre</text><text x="565" y="72">aeronaves (90%)</text>
+<text x="420" y="172">Mutação</text><text x="420" y="188">5% das aeronaves</text><text x="420" y="202">de cada filho</text>
+<text x="250" y="172">Nova geração</text><text x="250" y="188">para se melhora</text><text x="250" y="202">&lt; 1% em 30 gerações</text>
+</g></svg>
+<div class="box"><p>Indivíduo = um plano diário completo (400 aeronaves). População de 100, até 600 gerações, avaliação em paralelo (≈ 10 ms por indivíduo).</p></div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">02</span><span>MÉTODO</span></div>
+<h1>Genótipo e fenótipo</h1>
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman" font-size="11">
+<g fill="none" stroke="#000" stroke-width="1">
+<rect x="10" y="20" width="190" height="34"/><rect x="200" y="20" width="190" height="34"/><rect x="390" y="20" width="70" height="34"/><rect x="460" y="20" width="170" height="34"/>
+<path d="M10 54 L10 90 M200 54 L630 90" stroke-dasharray="3 3"/>
+<rect x="10" y="90" width="50" height="40"/><rect x="60" y="90" width="50" height="40"/><rect x="110" y="90" width="40" height="40"/>
+<rect x="150" y="90" width="60" height="40"/><rect x="210" y="90" width="60" height="40"/><rect x="270" y="90" width="60" height="40"/><rect x="330" y="90" width="60" height="40"/>
+<rect x="390" y="90" width="180" height="40"/><rect x="570" y="90" width="60" height="40"/>
+</g>
+<g text-anchor="middle">
+<text x="105" y="42">aeronave 1</text><text x="295" y="42">aeronave 2</text><text x="425" y="42">...</text><text x="545" y="42">aeronave 400</text>
+<text x="35" y="108">base</text><text x="35" y="123">BR</text><text x="85" y="108">início</text><text x="85" y="123">7 h</text>
+<text x="130" y="108">ativa</text><text x="130" y="123">sim</text>
+<text x="180" y="108">trecho 1</text><text x="180" y="123">(SP, 0)</text><text x="240" y="108">trecho 2</text><text x="240" y="123">(RJ, 1)</text>
+<text x="300" y="108">trecho 3</text><text x="300" y="123">(RJ, 0)</text><text x="360" y="108">trecho 4</text><text x="360" y="123">(BH, 0)</text>
+<text x="480" y="115">...</text><text x="600" y="108">trecho 8</text><text x="600" y="123">(SA, 2)</text>
+<text x="320" y="155">cada trecho = (próximo destino, espera extra em solo em horas)</text>
+</g></svg>
+<div class="duas">
+<div><p><b>Genótipo:</b> um bloco por aeronave = base, hora de início, ativa?, 8 trechos (destino, espera extra 0–2 h). 19 genes × 400 = 7.600 genes.</p></div>
+<div><p><b>Fenótipo:</b> a lista de voos (TAB_AV) e o cartão de cada passageiro (TAB_AP). Ex.: <code>BR 7:00→SP 9:00</code>, <code>SP 10:00→RJ 11:00</code>, parada 1 h, <code>RJ 14:00→BH 15:00</code>.</p></div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">02</span><span>MÉTODO</span></div>
+<h1>Consistência por construção</h1>
+<div class="duas">
+<div>
+<ul>
+<li>A decodificação sempre parte de onde a aeronave está e calcula os horários sozinha</li>
+<li>Logo <b>qualquer cromossomo é um plano viável</b>: ninguém decola de onde não está, ninguém voa dois voos ao mesmo tempo</li>
+<li>Cruzamento e mutação mexem em qualquer gene <b>sem reparo</b> e sem avaliação desperdiçada</li>
+</ul>
+</div>
+<div>
+<div class="box"><p><b>Custo da escolha:</b> o horário não está escrito no gene, depende dos trechos anteriores. Mudar o destino do trecho 3 muda a origem e os horários do trecho 4 em diante.</p></div>
+<div class="box"><p><b>Conferência independente</b> (<code>tabelas.py</code>): sequência de cada aeronave, janela 6–21 h, solo ≥ 1 h, capacidade, contagem de passageiros. <b>OK em todas as rodadas.</b></p></div>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">02</span><span>MÉTODO</span></div>
+<h1>Avaliação: simulação do embarque</h1>
+<div class="duas">
+<div>
+<ul>
+<li><b>Etapa 1:</b> cada par origem-destino enche os voos diretos, do mais cedo para o mais tarde</li>
+<li><b>Etapa 2:</b> quem sobrou procura uma escala (1 a 6 h), da viagem mais curta para a mais longa</li>
+<li>Quem não acha lugar fica <b>não atendido</b></li>
+<li>Determinística: mesmo plano, mesma nota</li>
+</ul>
+</div>
+<div>
+<p>Fitness (menor é melhor):</p>
+<p class="eq">F = Σ t<sub>p</sub> + 24·N<sub>não atend.</sub> + c·N<sub>voos</sub></p>
+<ul>
+<li>24 h &gt; qualquer viagem possível: atender sempre compensa</li>
+<li><i>c</i> = preço de um voo em passageiro·h (interesse da companhia, à la αA + βB). Rodamos <i>c</i> = 0, 20 e 100</li>
+</ul>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">02</span><span>MÉTODO</span></div>
+<h1>Operadores genéticos</h1>
+<div class="duas r">
+<div>
+<ul>
+<li><b>Inicialização:</b> 50 guiados pela demanda (base e destinos proporcionais à TAB_OD) + 50 aleatórios</li>
+<li><b>Seleção:</b> roleta por <b>ranking</b> (pesos 100…1) + <b>elitismo</b> de 3. Testamos também a roleta proporcional ao fitness (próximo slide do resultado)</li>
+<li><b>Mutação:</b> 5% das aeronaves de cada filho: destino 55%, espera 25%, início 10%, base 5%, liga/desliga 5%</li>
+</ul>
+</div>
+<div>
+<p><b>Cruzamento</b> (90%): um ponto, sempre na fronteira entre aeronaves</p>
+<svg viewBox="0 0 640 175" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman" font-size="11">
+<g stroke="#000" stroke-width="1">
+<g fill="#ddd"><rect x="60" y="15" width="120" height="26"/><rect x="180" y="15" width="120" height="26"/></g>
+<g fill="#fff"><rect x="300" y="15" width="120" height="26"/><rect x="420" y="15" width="120" height="26"/></g>
+<g fill="#888"><rect x="60" y="55" width="120" height="26"/><rect x="180" y="55" width="120" height="26"/><rect x="300" y="55" width="120" height="26"/><rect x="420" y="55" width="120" height="26"/></g>
+<g fill="#ddd"><rect x="60" y="110" width="120" height="26"/><rect x="180" y="110" width="120" height="26"/></g>
+<g fill="#888"><rect x="300" y="110" width="120" height="26"/><rect x="420" y="110" width="120" height="26"/></g>
+<path d="M300 5 V145" stroke-width="2.2" stroke-dasharray="5 3" fill="none"/>
+</g>
+<g font-size="11">
+<text x="10" y="32">pai</text><text x="10" y="72">mãe</text><text x="10" y="127">filho 1</text>
+<text x="120" y="32" text-anchor="middle">aeronaves 1..</text><text x="240" y="32" text-anchor="middle">..k</text>
+<text x="360" y="32" text-anchor="middle">k+1..</text><text x="480" y="32" text-anchor="middle">..400</text>
+<text x="300" y="165" text-anchor="middle">corte em k: nenhum plano de aeronave é partido no meio</text>
+</g></svg>
+<p class="leg">Cada filho herda planos inteiros de aeronave, e nenhum dia de aeronave é partido no meio.</p>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">02</span><span>MÉTODO</span></div>
+<h1>Parâmetros</h1>
+<div class="duas">
+<table>
+<tr><th>Parâmetro</th><th class="n">Valor</th></tr>
+<tr><td>Indivíduos por geração</td><td class="n">100</td></tr>
+<tr><td>Máximo de gerações</td><td class="n">600</td></tr>
+<tr><td>Elitismo</td><td class="n">3</td></tr>
+<tr><td>Probabilidade de cruzamento</td><td class="n">90%</td></tr>
+<tr><td>Taxa de mutação</td><td class="n">5% das aeronaves</td></tr>
+<tr><td>Trechos por aeronave</td><td class="n">8</td></tr>
+</table>
+<div>
+<div class="box"><p><b>Parada:</b> melhora do melhor fitness &lt; 1% nas últimas 30 gerações.</p></div>
+<div class="box"><p>Comparar só com a geração anterior não funciona com elitismo: o melhor fica igual várias gerações seguidas e o AG pararia cedo demais.</p></div>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">03</span><span>RESULTADOS</span></div>
+<h1>Números finais <small>rodada base (custo por voo 0)</small></h1>
+<div class="num">
+<div><b>242.000</b><span>passageiros atendidos<br>(de 242.000)</span></div>
+<div><b>661.700</b><span>passageiro·h no total</span></div>
+<div><b>2,73 h</b><span>tempo médio por passageiro<br>(mínimo 2,72 h)</span></div>
+<div><b>1.601</b><span>voos no plano</span></div>
+<div><b>388</b><span>aeronaves usadas<br>(de 400)</span></div>
+</div>
+<div class="duas">
+<div class="box"><p><b>0,50%</b> acima do mínimo teórico · só <b>1.900</b> passageiros com escala · parou na geração <b>41</b>, em 16 s.</p></div>
+<div class="box alerta"><p><b>334 voos vazios.</b> Com custo por voo zero, voo vazio não custa nada: serve para reposicionar a aeronave. Bom para o passageiro, absurdo para a companhia.</p></div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">03</span><span>RESULTADOS</span></div>
+<h1>Evolução ao longo das gerações</h1>
+<img src="../figuras/evolucao_fitness.png" style="width:88%;margin:0 auto">
+<p class="leg" style="text-align:center">Base: melhor da geração 0 já 6,5% acima do mínimo (inicialização guiada). Pop. aleatória: começa com 29.400 passageiros sem voo e desce devagar.</p>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">03</span><span>RESULTADOS</span></div>
+<h1>Atendidos e diversidade</h1>
+<img src="../figuras/atendidos_diversidade.png" style="width:88%;margin:0 auto">
+<p class="leg" style="text-align:center">Diversidade cai de 92% para menos de 10% em ~20 gerações: exploração no começo, refinamento por mutação depois. Em laranja, a rodada com roleta proporcional.</p>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">03</span><span>RESULTADOS</span></div>
+<h1>O plano da rodada base</h1>
+<div class="duas r">
+<div><img src="../figuras/mapa_malha.png" style="width:78%;margin:0 auto"></div>
+<div>
+<img src="../figuras/frota_base.png">
+<p class="leg">Maioria das aeronaves faz 4 voos e voa 10 a 13 h. Ocupação só em 0, 50% ou 100%: a TAB_OD está em múltiplos de 100 e a capacidade é 200, então o problema vira encaixar meias aeronaves.</p>
+<img src="../figuras/partidas_por_hora.png" style="width:70%">
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">04</span><span>EXPERIMENTOS</span></div>
+<h1>Custo por voo e o critério de parada</h1>
+<div class="duas g">
+<div><img src="../figuras/custo_voo.png"></div>
+<div>
+<ul>
+<li>Custo 20: <b>1.607</b> voos, nada mudou. Custo 100: <b>1.567</b></li>
+<li>Motivo: tirar 1 voo vale 100 num fitness de ~820 mil (0,01%). O critério de 1% para antes</li>
+<li>Mesma semente, <b>sem parada</b>, até a geração 600: <b>1.449</b> voos, <b>183</b> vazios (eram 296), 361 aeronaves, tempo médio 2,74 h</li>
+</ul>
+<div class="box alerta"><p>A parada relativa ao fitness total não enxerga parcelas pequenas dele.</p></div>
+
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">04</span><span>EXPERIMENTOS</span></div>
+<h1>Seleção: ranking × roleta proporcional <small>mesma semente, só a seleção muda</small></h1>
+<div class="duas l">
+<table>
+<tr><th></th><th class="n">ranking (base)</th><th class="n">proporcional (1/F)</th></tr>
+<tr><td>Geração em que parou</td><td class="n">41</td><td class="n">53</td></tr>
+<tr><td>Fitness final</td><td class="n">661.700</td><td class="n">672.700</td></tr>
+<tr><td>Acima do mínimo teórico</td><td class="n">0,50%</td><td class="n">2,17%</td></tr>
+<tr><td>Passageiros com escala</td><td class="n">1.900</td><td class="n">6.000</td></tr>
+<tr><td>Pior acima do melhor (g20)</td><td class="n">3,7%</td><td class="n">31%</td></tr>
+<tr><td>Diversidade na geração 40</td><td class="n">6%</td><td class="n">44%</td></tr>
+</table>
+<div>
+<ul>
+<li>Com 1/F, o melhor tem só uns 31% a mais de chance que o pior: pressão de seleção fraca</li>
+<li>Com ranking, o melhor tem 100× a chance do pior, por mais próximos que os fitness estejam</li>
+</ul>
+<div class="box"><p>O ranking derruba a diversidade mais rápido, mas aqui compensou: a base já começa perto do mínimo.</p></div>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">05</span><span>ANÁLISE</span></div>
+<h1>Análise crítica</h1>
+<div class="duas">
+<div>
+<p><b>O problema</b></p>
+<ul>
+<li>Demanda sem horário: qualquer voo direto é ótimo, então o problema fica fácil (0,50% do mínimo)</li>
+<li>Objetivo múltiplo sem pesos no enunciado: os pesos (24 h, <i>c</i>) são escolha nossa</li>
+<li>Sem custo da companhia, slots, volta à base, tripulação</li>
+<li>Enunciado: total da TAB_TV 34480 (soma real 33480) e janela 21 h × 22 h</li>
+</ul>
+</div>
+<div>
+<p><b>O método e o fitness</b></p>
+<ul>
+<li>Consistência por construção: zero indivíduos inválidos</li>
+<li>A inicialização guiada faz a maior parte do trabalho</li>
+<li>Convergência rápida: depois de ~20 gerações, vira busca local (o ranking acelera, mas a proporcional foi pior)</li>
+<li>Embarque guloso: nota do plano <b>+</b> da regra de embarque (ótimo seria fluxo de custo mínimo)</li>
+<li>Parada relativa de 1% não enxerga parcelas pequenas do fitness</li>
+</ul>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">06</span><span>USO DE IA</span></div>
+<h1>Uso de IA</h1>
+<div class="duas">
+<div>
+<ul>
+<li>Usamos Claude (Anthropic), como o enunciado recomenda</li>
+<li><b>Nossa parte:</b> modelagem, cromossomo, fitness, operadores, experimentos e a leitura crítica</li>
+<li><b>Com a IA:</b> escrita do código em Python, gráficos e revisão do texto</li>
+</ul>
+</div>
+<div>
+<p><b>O que conferimos</b></p>
+<ul>
+<li>Tabelas transcritas: somas de linha e coluna batendo com o PDF</li>
+<li>Plano final: conferência independente em <code>tabelas.py</code></li>
+<li>Escolhas testadas numa rodada à parte, com a mesma semente: inicialização guiada, custo por voo, ranking × proporcional</li>
+</ul>
+</div>
+</div>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+<section class="s">
+<div class="tag"><span class="n">07</span><span>CONCLUSÃO</span></div>
+<h1>Conclusão</h1>
+<ul>
+<li>AG com cromossomo de tamanho fixo por aeronave e decodificação que garante plano viável</li>
+<li>Rodada base: <b>242.000</b> passageiros, <b>2,73 h</b> em média, <b>1.601</b> voos, <b>388</b> aeronaves</li>
+<li>O bom resultado vem mais do problema (sem horário na demanda) e da inicialização guiada do que da evolução</li>
+<li>Sem custo por voo, a melhor solução para o passageiro desperdiça centenas de voos vazios</li>
+<li>Próximos passos: demanda com horário, limite de slots, passageiro e companhia como dois objetivos</li>
+</ul>
+<div class="rod"><span>PSI3472 · malha aérea com AG</span><span>Hugo dos Reis / Wender Souza</span><span class="pg"></span></div>
+</section>
+
+</body></html>

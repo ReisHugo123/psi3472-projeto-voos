@@ -15,6 +15,7 @@ passageiros da TAB_OD nos voos.
 | `tabelas.py` | gera TAB_AV, TAB_AP, TAB_PV e TAB_MV do melhor indivíduo e confere o plano por fora do AG |
 | `graficos.py` | figuras do relatório, a partir de `resultados/*` |
 | `relatorio/` | fonte do relatório e dos slides (`montar.py` → HTML, `topdf.py` → PDF) |
+| `relatorio/temas/` | três visuais para os mesmos slides (aviação, institucional USP e editorial) |
 | `resultados/<rodada>/` | melhor indivíduo, histórico por geração e as tabelas pedidas |
 
 ## Como reproduzir

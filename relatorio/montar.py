@@ -157,10 +157,18 @@ if os.path.exists(fonte_sl):
     rel = open(os.path.join(AQUI, "fonte.html"), encoding="utf-8").read()
     sl = re.sub(r"\{\{SVG:([a-z]+)\}\}",
                 lambda m: re.search(r'<figure id="%s">.*?(<svg.*?</svg>)' % m.group(1), rel, re.S).group(1), sl)
-    faltam = []
-    sl = re.sub(r"\{\{(?:fmt2?:)?([A-Za-z0-9_.]+)\}\}", troca, sl)
-    if faltam:
-        raise SystemExit("slides: numeros sem valor: " + ", ".join(sorted(set(faltam))))
-    saida = os.path.join(AQUI, "PSI3472-Projeto-Voos-Slides.html")
-    open(saida, "w", encoding="utf-8").write(sl)
-    print("OK", saida)
+    # tres temas visuais sobre o mesmo conteudo: CSS base + CSS do tema, e a capa de cada um
+    tm = os.path.join(AQUI, "temas")
+    base_css = open(os.path.join(tm, "base.css"), encoding="utf-8").read()
+    for tema in ("1-aviacao", "2-usp", "3-editorial"):
+        nome = tema.split("-")[1]
+        css = base_css + open(os.path.join(tm, nome + ".css"), encoding="utf-8").read()
+        capa = open(os.path.join(tm, nome + "_capa.html"), encoding="utf-8").read()
+        st = sl.replace("{{CSS}}", css).replace("{{CAPA}}", capa)
+        faltam = []
+        st = re.sub(r"\{\{(?:fmt2?:)?([A-Za-z0-9_.]+)\}\}", troca, st)
+        if faltam:
+            raise SystemExit("slides: numeros sem valor: " + ", ".join(sorted(set(faltam))))
+        saida = os.path.join(AQUI, f"PSI3472-Projeto-Voos-Slides-{tema}.html")
+        open(saida, "w", encoding="utf-8").write(st)
+        print("OK", saida)

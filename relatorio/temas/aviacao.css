@@ -1,0 +1,68 @@
+/* identidade: sinalizacao de aeroporto (preto + amarelo) e cartao de embarque, fonte Bahnschrift (DIN) */
+@page { size: 338.67mm 190.5mm; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "Bahnschrift", "Segoe UI", sans-serif; color: #1b1e22; counter-reset: sl; }
+.s { width: 338.67mm; height: 190.5mm; padding: 12mm 18mm 14mm; position: relative; break-after: page; overflow: hidden; background: #f5f2ec; }
+.s:last-child { break-after: auto; }
+.s:not(.capa) { counter-increment: sl; }
+.tag { display: inline-flex; font-family: "Bahnschrift SemiCondensed", "Bahnschrift", sans-serif; font-weight: 600; font-size: 11.5pt; letter-spacing: 0.13em; margin-bottom: 4mm; }
+.tag span { background: #1b1e22; color: #ffc20e; padding: 1.3mm 3.2mm; }
+.tag span.n { background: #ffc20e; color: #1b1e22; }
+h1 { font-size: 30pt; margin: 0 0 7mm; font-weight: 600; letter-spacing: -0.01em; }
+h1 small { font-size: 15pt; color: #6b7178; font-weight: 400; margin-left: 4mm; letter-spacing: 0; }
+p, li { font-size: 18pt; line-height: 1.38; margin: 0 0 3.5mm; }
+ul { margin: 0; padding-left: 7mm; list-style: square; }
+li { margin-bottom: 4mm; }
+li::marker { color: #d99a00; }
+b, strong { font-weight: 600; }
+.rod { position: absolute; bottom: 5mm; left: 18mm; right: 18mm; display: flex; gap: 8mm; border-top: 1.2px dashed #b9b4aa; padding-top: 2.2mm;
+       font-family: "Bahnschrift SemiCondensed", "Bahnschrift", sans-serif; font-size: 9.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: #80868d; }
+.rod span:nth-child(2) { margin-left: auto; }
+.rod .pg::before { content: counter(sl, decimal-leading-zero) " / 17"; color: #1b1e22; font-weight: 600; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; align-items: start; }
+.duas.l { grid-template-columns: 1.25fr 1fr; }
+.duas.r { grid-template-columns: 1fr 1.35fr; }
+.duas.g { grid-template-columns: 1.7fr 1fr; gap: 8mm; }
+.duas.g li { font-size: 16.5pt; }
+img { width: 100%; display: block; }
+svg { width: 100%; max-height: 88mm; }
+.s svg text { font-family: "Bahnschrift", sans-serif !important; }
+.box { background: #fff; border: 1.4px solid #1b1e22; padding: 4.5mm 6mm; margin-top: 5mm; }
+.box p { margin: 0; font-size: 16.5pt; }
+.box b { background: linear-gradient(transparent 58%, #ffd95a 58%); }
+.alerta { border-color: #c8553d; }
+.alerta b { background: linear-gradient(transparent 58%, #f4c3b6 58%); }
+.num { display: grid; grid-template-columns: repeat(5, 1fr); background: #1b1e22; padding: 6mm 2mm; margin: 2mm 0 7mm; border-radius: 1.5mm; }
+.num div { padding: 2mm 5mm; border-left: 1px solid #3d4248; }
+.num div:first-child { border-left: none; }
+.num b { display: block; font-size: 32pt; color: #ffc20e; font-weight: 600; font-variant-numeric: tabular-nums; }
+.num span { display: block; margin-top: 1.5mm; font-family: "Bahnschrift SemiCondensed", "Bahnschrift", sans-serif; font-size: 11pt; line-height: 1.3;
+            letter-spacing: 0.07em; text-transform: uppercase; color: #c9ccd0; }
+table { border-collapse: collapse; width: 100%; font-size: 16pt; font-variant-numeric: tabular-nums; }
+th, td { padding: 2.8mm 3mm; text-align: left; border-bottom: 1px solid #d6d1c6; }
+th { font-family: "Bahnschrift SemiCondensed", "Bahnschrift", sans-serif; font-size: 11.5pt; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 2px solid #1b1e22; }
+td.n, th.n { text-align: right; }
+table.compacta { font-size: 14.5pt; }
+table.compacta td, table.compacta th { padding: 1.6mm 3mm; }
+.eq { font-family: "Cambria Math", "Times New Roman", serif; font-size: 25pt; text-align: center; margin: 5mm 0; }
+.leg { font-size: 13.5pt; color: #6b7178; margin-top: 1.5mm; }
+code { font-family: Consolas, monospace; font-size: 14.5pt; background: #ebe6db; padding: 0 1.5mm; }
+/* capa = cartao de embarque */
+.capa { display: flex; align-items: center; justify-content: center; background: #1b1e22; }
+.passe { display: flex; width: 292mm; height: 136mm; background: #f5f2ec; border-radius: 4mm; overflow: hidden; }
+.passe .corpo { flex: 1; padding: 10mm 13mm 11mm; display: flex; flex-direction: column; }
+.passe .topo { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1b1e22; padding-bottom: 3mm;
+               font-family: "Bahnschrift SemiCondensed", "Bahnschrift", sans-serif; font-size: 11pt; letter-spacing: 0.14em; text-transform: uppercase; }
+.passe .topo span { white-space: nowrap; }
+.passe .topo span:first-child { background: #1b1e22; color: #ffc20e; padding: 1mm 3mm; font-weight: 600; }
+.passe h1 { font-size: 35pt; line-height: 1.12; margin: 9mm 0 auto; }
+.campos { display: grid; grid-template-columns: 1.5fr 1fr 1.25fr; gap: 6mm 9mm; }
+.campos i, .canhoto i { display: block; font-style: normal; font-family: "Bahnschrift SemiCondensed", "Bahnschrift", sans-serif; font-size: 9.5pt;
+                        letter-spacing: 0.14em; text-transform: uppercase; color: #6b7178; margin-bottom: 1mm; }
+.campos b { display: block; font-size: 15pt; line-height: 1.35; }
+.canhoto { width: 66mm; background: #ffc20e; border-left: 2.5px dashed #1b1e22; padding: 10mm 9mm 11mm; display: flex; flex-direction: column; gap: 5mm; }
+.canhoto i { color: #5a4a10; }
+.canhoto b { display: block; font-size: 22pt; font-variant-numeric: tabular-nums; }
+.barras { margin-top: auto; height: 15mm;
+          background: repeating-linear-gradient(90deg, #1b1e22 0 0.5mm, transparent 0.5mm 1.2mm, #1b1e22 1.2mm 2.4mm, transparent 2.4mm 2.9mm, #1b1e22 2.9mm 3.3mm, transparent 3.3mm 4.4mm); }

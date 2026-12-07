@@ -15,7 +15,7 @@ plt.rcParams.update({"font.family": "Bahnschrift", "font.size": 10, "figure.dpi"
                      "axes.grid": True, "grid.color": "#d6d1c6", "grid.linestyle": "--", "grid.linewidth": 0.6,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": TINTA,
                      "axes.labelcolor": TINTA, "xtick.color": TINTA, "ytick.color": TINTA, "text.color": TINTA,
-                     "axes.titlelocation": "left", "axes.titlesize": 11, "axes.titleweight": "bold",
+                     "axes.titlelocation": "left", "axes.titlesize": 11, "axes.titleweight": "normal",
                      "legend.frameon": False, "savefig.transparent": True})
 NOME = {"base": "base (custo 0)", "aleatoria": "pop. inicial aleatória",
         "aleatoria_longo": "pop. inicial aleatória", "custo100_longo": "custo 100 h/voo",
@@ -133,6 +133,7 @@ for i, s in enumerate(AEROPORTOS):
 ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
 for lado in ax.spines.values():
     lado.set_visible(False)
+plt.tight_layout(); plt.savefig(os.path.join(FIG, "mapa_capa.png"))   # sem titulo, para a capa dos slides
 ax.set_title("Melhor plano (base): voos por trecho")
 salva("mapa_malha.png")
 

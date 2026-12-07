@@ -1,0 +1,44 @@
+/* tema institucional: cores da USP (azul 1094AB, amarelo FCB421, cinza 64666A), Calibri, fundo branco */
+body { font-family: Calibri, "Segoe UI", sans-serif; color: #2b2d30; }
+.s { background: #fff; padding-top: 17mm; }
+.s:not(.capa)::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6mm; background: #1094ab; }
+.s:not(.capa)::after { content: ""; position: absolute; top: 6mm; left: 0; right: 0; height: 1.3mm; background: #fcb421; }
+.tag { font-size: 12.5pt; letter-spacing: 0.06em; text-transform: uppercase; color: #64666a; margin-bottom: 1.5mm; }
+.tag span.n { color: #1094ab; font-weight: 700; margin-right: 2mm; }
+h1 { font-size: 31pt; margin: 0 0 7mm; font-weight: 700; color: #0d6f82; }
+h1 small { font-size: 16pt; color: #64666a; font-weight: 400; margin-left: 4mm; }
+p, li { font-size: 20pt; line-height: 1.32; margin: 0 0 3.5mm; }
+li { margin-bottom: 3.5mm; }
+li::marker { color: #1094ab; }
+b, strong { font-weight: 700; }
+.duas.g li { font-size: 18pt; }
+.rod { border-top: 1px solid #d0d3d6; font-size: 10.5pt; color: #64666a; }
+.rod .pg::before { color: #0d6f82; font-weight: 700; }
+.s svg text { font-family: Calibri, sans-serif !important; }
+.box { background: #eef7f9; border: 1px solid #c5e4eb; border-radius: 1.5mm; padding: 4.5mm 6mm; margin-top: 5mm; }
+.box p { margin: 0; font-size: 18pt; }
+.box b { color: #0d6f82; }
+.alerta { background: #fff7e3; border-color: #f6d27e; }
+.alerta b { color: #8a5a00; }
+.num { gap: 5mm; margin: 2mm 0 7mm; }
+.num div { background: #fff; border: 1px solid #d0d3d6; border-top: 4px solid #1094ab; border-radius: 1.5mm; padding: 6mm 4mm; text-align: center; }
+.num b { font-size: 31pt; color: #0d6f82; font-weight: 700; }
+.num span { font-size: 13pt; color: #64666a; margin-top: 1mm; line-height: 1.25; }
+table { font-size: 17pt; }
+th, td { padding: 2.5mm 3mm; border-bottom: 1px solid #e1e4e6; }
+th { background: #1094ab; color: #fff; font-weight: 700; border-bottom: none; }
+tr:nth-child(even) td { background: #f4f9fa; }
+table.compacta { font-size: 15.5pt; }
+table.compacta td, table.compacta th { padding: 1.5mm 3mm; }
+.leg { font-size: 14pt; color: #64666a; margin-top: 1.5mm; }
+code { background: #eef1f3; }
+/* capa */
+.capa { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 30mm; }
+.capa::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9mm; background: #1094ab; }
+.capa::after { content: ""; position: absolute; left: 0; right: 0; bottom: 9mm; height: 1.6mm; background: #fcb421; }
+.capa .inst { font-size: 14pt; letter-spacing: 0.08em; text-transform: uppercase; color: #64666a; line-height: 1.5; margin: 0 0 14mm; }
+.capa .inst b { color: #0d6f82; }
+.capa h1 { font-size: 38pt; line-height: 1.15; margin: 0 0 6mm; }
+.capa .disc { font-size: 17pt; color: #64666a; margin: 0 0 14mm; }
+.capa .autores { font-size: 19pt; margin: 0 0 2mm; }
+.capa .prof { font-size: 16pt; color: #64666a; margin: 0; }
