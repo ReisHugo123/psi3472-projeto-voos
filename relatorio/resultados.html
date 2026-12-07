@@ -52,7 +52,7 @@
 <img src="../figuras/partidas_por_hora.png" alt="" style="width:52%;vertical-align:middle">
 <p class="fonte">Fonte: elaborada pelos autores.</p>
 </figure>
-<p>As tabelas pedidas no enunciado são geradas pelo <code>tabelas.py</code> em <code>resultados/base/</code> e ficam no repositório do grupo, já que o e-disciplinas não aceita arquivo compactado: a TAB_AV.csv tem os {{base.voos}} voos com aeronave, horários e passageiros, a TAB_AP.csv tem uma linha por passageiro ({{demanda}} linhas) com os voos que ele pega, a TAB_PV.txt é o plano diário no formato do enunciado (<code>aeronave001{A001V1, A001V2, ...}</code>) e a TAB_MV.csv é o mapa de voos, com uma linha por trecho e uma coluna por horário de partida. A figura a seguir mostra as primeiras linhas de cada uma.</p>
+<p>As tabelas pedidas no enunciado são geradas pelo <code>tabelas.py</code> e estão no repositório, em <code>resultados/base/</code>: a TAB_AV.csv tem os {{base.voos}} voos com aeronave, horários e passageiros, a TAB_AP.csv tem uma linha por passageiro ({{demanda}} linhas) com os voos que ele pega, a TAB_PV.txt é o plano diário no formato do enunciado (<code>aeronave001{A001V1, A001V2, ...}</code>) e a TAB_MV.csv é o mapa de voos, com uma linha por trecho e uma coluna por horário de partida. A figura a seguir mostra as primeiras linhas de cada uma.</p>
 <figure>
 <p class="leg">Figura {{FIG:trechos}} – Primeiras linhas das tabelas geradas pelo programa (rodada base)</p>
 {{TRECHOS}}
@@ -111,7 +111,7 @@
 
 <section class="questao anexo">
 <h2 class="centro">Anexo A – Código do programa</h2>
-<p>Código gerado com apoio de IA (ver a declaração no início) e revisado por nós. Vão aqui os três arquivos centrais. O <code>graficos.py</code>, os resultados de todas as rodadas e as tabelas TAB_AV, TAB_AP, TAB_PV e TAB_MV completas ficam no repositório do grupo e podemos enviar se for pedido. Para reproduzir: <code>python ag.py --pop 100 --geracoes 600 --saida resultados/base</code> e depois <code>python tabelas.py resultados/base</code>.</p>
+<p>Código gerado com apoio de IA (ver a declaração no início) e revisado por nós. Vão aqui os três arquivos centrais. O <code>graficos.py</code>, os resultados de todas as rodadas e as tabelas TAB_AV, TAB_AP, TAB_PV e TAB_MV completas estão no repositório <a href="https://github.com/ReisHugo123/psi3472-projeto-voos">github.com/ReisHugo123/psi3472-projeto-voos</a>. Para reproduzir: <code>python ag.py --pop 100 --geracoes 600 --saida resultados/base</code> e depois <code>python tabelas.py resultados/base</code>.</p>
 <h3>A.1 dados.py</h3>
 {{CODIGO:dados.py}}
 <h3>A.2 ag.py</h3>
